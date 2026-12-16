@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Jawbreaker Boxing</title>
 <meta name="description" content="A retro pixel boxing career game. Start in a small-town gym and fight your way to world titles.">
 <meta name="theme-color" content="#0d0c26">
@@ -26,9 +26,9 @@
    LAYOUT: one 16:9 screen, panels with hard pixel borders, columns sized for landscape */
 :root{color-scheme:dark;--bg:#0d0c26;--p1:#17163d;--p2:#211f52;--p3:#2f2c6e;--line:#3d3a85;--ink:#fbf9ff;--mut:#c9c6ee;--dim:#9a96cc;--red:#ff3d5a;--blue:#3d8bff;--gold:#ffc83d;--green:#35e08b;--px:.15em;--disp:"Bungee","Rubik",system-ui,sans-serif;--r:.6em}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#050304;color:var(--ink);font-family:"Rubik",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
-body{display:grid;place-items:center;height:var(--vh,100dvh);width:var(--vw,100vw);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
-button,input,select{font:inherit;color:inherit}
+html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:#050304;color:var(--ink);font-family:"Rubik",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;inset:0;display:grid;place-items:center;height:var(--vh,100dvh);width:var(--vw,100vw);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+button,input,select{font:inherit;color:inherit} input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}#kbBar{position:fixed;z-index:2147483000;display:none;align-items:center;gap:10px;padding:8px 10px calc(8px) max(10px,env(safe-area-inset-left));background:#0d0c26;border-bottom:3px solid #ffc83d;box-shadow:0 6px 20px rgba(0,0,0,.7);font:16px/1.2 Rubik,system-ui,sans-serif;color:#fff;box-sizing:border-box}#kbBar.on{display:flex}#kbBar .kbl{color:#ffc83d;font-weight:700;font-size:13px;white-space:nowrap;max-width:30%;overflow:hidden;text-overflow:ellipsis}#kbBar .kbt{flex:1;display:flex;align-items:center;min-width:0;background:#1d1b45;border:2px solid #3d3a80;border-radius:8px;padding:6px 10px;white-space:pre;overflow:hidden}#kbBar .kbv{overflow:hidden;text-overflow:ellipsis}#kbBar .kbv.ph::before{content:attr(data-ph);color:#8a87b8}#kbBar .kbc{display:inline-block;width:2px;height:1.1em;background:#ffc83d;margin-left:1px;animation:kbc 1s steps(1) infinite}#kbBar .kbn{margin-left:auto;padding-left:8px;color:#8a87b8;font-size:12px}@keyframes kbc{50%{opacity:0}}#kbBar .kbd{font:700 15px Rubik,system-ui,sans-serif;background:#ffc83d;color:#2a1606;border:0;border-radius:8px;padding:8px 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -714,7 +714,42 @@ body[data-scr="home"] #view{background:linear-gradient(90deg,rgba(9,5,14,.93) 0%
 </div>
 
 <script>
-(function fit(){const set=()=>{const v=window.visualViewport,w=v?v.width:innerWidth,h=v?v.height:innerHeight;document.documentElement.style.setProperty('--vw',w+'px');document.documentElement.style.setProperty('--vh',h+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));if(window.visualViewport)visualViewport.addEventListener('resize',set)})();
+(function fit(){const R=document.documentElement,coarse=matchMedia('(pointer:coarse)').matches;
+ const typing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&!/^(range|checkbox|radio|button|submit|color|file)$/.test(a.type))};
+ let lw=0,lh=0,lock=false;
+ const set=()=>{if(lock)return;const v=window.visualViewport,z=v&&Math.abs(v.scale-1)>.01;
+  let w=v&&!z?v.width:R.clientWidth||innerWidth,h=v&&!z?v.height:R.clientHeight||innerHeight;
+  /* the keyboard is open: keep the game its full size instead of squeezing it above the keys */
+  if(coarse&&typing()&&lw)return;lw=w;lh=h;R.style.setProperty('--vw',w+'px');R.style.setProperty('--vh',h+'px')};
+ set();addEventListener('resize',set);addEventListener('orientationchange',()=>{lock=false;setTimeout(set,250);setTimeout(set,700)});if(window.visualViewport)visualViewport.addEventListener('resize',set);
+ /* after typing: put the page back exactly where it was */
+ const unshift=()=>{scrollTo(0,0);document.body.scrollTop=0;R.scrollTop=0;for(const e of document.querySelectorAll('#screen,#screen .scr,#screen .scr *')){if(e.scrollTop)e.scrollTop=0;if(e.scrollLeft)e.scrollLeft=0}};
+ addEventListener('focusout',()=>setTimeout(()=>{if(!typing()){unshift();set();setTimeout(()=>{unshift();set()},350)}},60));
+ /* typing bar: on phones the keyboard covers the game, so show what you're typing just above it */
+ if(coarse){let bar=null,cur=null;
+  const pos=()=>{if(!bar)return;const v=window.visualViewport;bar.style.top=(v?v.offsetTop:0)+'px';bar.style.left=(v?v.offsetLeft:0)+'px';bar.style.width=(v?v.width:innerWidth)+'px'};
+  const label=el=>{const l=el.closest('label');const t=l&&(l.querySelector('span')||l).textContent.trim();return (t||el.getAttribute('aria-label')||el.placeholder||'Type').replace(/\s+/g,' ').slice(0,40)};
+  const show=()=>{if(!cur)return;const v=cur.value;bar.querySelector('.kbv').textContent=v;bar.querySelector('.kbv').classList.toggle('ph',!v);bar.querySelector('.kbv').dataset.ph=cur.placeholder||'';bar.querySelector('.kbn').textContent=cur.maxLength>0?v.length+'/'+cur.maxLength:''};
+  addEventListener('focusin',e=>{if(!typing())return;cur=e.target;
+   if(!bar){bar=document.createElement('div');bar.id='kbBar';bar.innerHTML='<div class="kbl"></div><div class="kbt"><span class="kbv"></span><i class="kbc"></i><span class="kbn"></span></div><button type="button" class="kbd">Done</button>';document.body.appendChild(bar);
+    bar.querySelector('.kbd').addEventListener('pointerdown',ev=>{ev.preventDefault();if(cur)cur.blur()});
+    if(window.visualViewport){visualViewport.addEventListener('resize',pos);visualViewport.addEventListener('scroll',pos)}}
+   bar.querySelector('.kbl').textContent=label(cur);show();pos();bar.classList.add('on')});
+  addEventListener('input',e=>{if(e.target===cur)show()},true);
+  addEventListener('keydown',e=>{if(cur&&e.target===cur&&e.key==='Enter'&&cur.tagName==='INPUT'){e.preventDefault();cur.blur()}},true);
+  addEventListener('focusout',()=>setTimeout(()=>{if(!typing()&&bar){bar.classList.remove('on');cur=null}},30))}
+ /* no pinch, no double-tap zoom, no page bounce: it should feel like an app */
+ const no=e=>e.preventDefault();
+ ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,no,{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+ let lastEnd=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastEnd<300&&!typing()&&!(e.target.closest&&e.target.closest('input,textarea,select')))e.preventDefault();lastEnd=t},{passive:false});
+ document.addEventListener('dblclick',no,{passive:false});
+ addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+ /* phones: go full screen and stay there (Android and other browsers that allow it; on iPhone use Add to Home Screen) */
+ const standalone=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone;
+ if(coarse&&!standalone&&window.top===window&&R.requestFullscreen){const go=()=>{if(document.fullscreenElement||typing())return;try{const p=R.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}};
+  addEventListener('pointerup',go,true)}
+})();
 {
 'use strict';
 /* ================= utilities ================= */
