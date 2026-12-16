@@ -1,0 +1,16 @@
+{
+  "name": "Jawbreaker Boxing",
+  "short_name": "Jawbreaker",
+  "description": "A retro pixel boxing career game. Start in a small-town gym and fight your way to world titles.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d0c26",
+  "theme_color": "#0d0c26",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
