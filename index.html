@@ -1297,7 +1297,7 @@ const BASE={img:null,d:null};
 function drawFloor(g){if(!BASE.img){BASE.img=g.createImageData(NW,NH);BASE.d=new Uint32Array(BASE.img.data.buffer)}const d=BASE.d,off=(((Math.round(110-CAM.th*230))%CRW)+CRW)%CRW,BG=0xff150f12;
  for(let y=0;y<NH;y++){const r=y*NW;if(y<CRH){const o=y*CRW,n1=Math.min(NW,CRW-off);d.set(CROWD.subarray(o+off,o+off+n1),r);if(n1<NW)d.set(CROWD.subarray(o,o+NW-n1),r+n1)}else d.fill(BG,r,r+NW)}
  for(let y=Math.max(0,Math.ceil(CAM.HOR+1));y<NH;y++){const s=(y+.5-CAM.HOR)/CAM.H,rel=CAM.FOC/s;if(rel>900)continue;const r=y*NW,k=1/(s*LW),X0=CAM.wx+CAM.c*rel,Y0=CAM.wy+CAM.s*rel;
-  for(let i=0;i<NW;i++){const lt=(i+.5-NW/2)*k,row=Math.floor(X0-CAM.s*lt+TXH),col=Math.floor(Y0+CAM.c*lt+TXH);const R0=row-TXH,C0=col-TXH;d[r+i]=VEN.road?ROADT[(((R0%RP)+RP)%RP)*VFS+Math.min(VFS-1,Math.max(0,C0+VFC))]:(R0>=-112&&R0<=112&&C0>=-112&&C0<=112)?TEX[row*TXS+col]:VFT?(((R0+VFC)>>>0)<VFS&&((C0+VFC)>>>0)<VFS?VFT[(R0+VFC)*VFS+C0+VFC]:VFAR):(((row^col)&8)?0xff1c1517:0xff191316)}}
+  const SX=CAM.sx||0;for(let i=0;i<NW;i++){const lt=(i+.5-NW/2-SX)*k,row=Math.floor(X0-CAM.s*lt+TXH),col=Math.floor(Y0+CAM.c*lt+TXH);const R0=row-TXH,C0=col-TXH;d[r+i]=VEN.road?ROADT[(((R0%RP)+RP)%RP)*VFS+Math.min(VFS-1,Math.max(0,C0+VFC))]:(R0>=-112&&R0<=112&&C0>=-112&&C0<=112)?TEX[row*TXS+col]:VFT?(((R0+VFC)>>>0)<VFS&&((C0+VFC)>>>0)<VFS?VFT[(R0+VFC)*VFS+C0+VFC]:VFAR):(((row^col)&8)?0xff1c1517:0xff191316)}}
  g.putImageData(BASE.img,0,0)}
 function pline(g,a,b,w,c){const n=Math.max(1,Math.ceil(Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y))));g.fillStyle=c;for(let i=0;i<=n;i++){const t=i/n;g.fillRect(Math.round(a.x+(b.x-a.x)*t-w/2),Math.round(a.y+(b.y-a.y)*t-w/2),w,w)}}
 const RING=112,ROPEH=[24,40,56];
@@ -1711,8 +1711,8 @@ function tryHit(a,b){if(FT.mode==='drill'){drillContact(a,b);return}
  const blocked=b.guard&&b.state==='idle';
  if(blocked){dmg*=n.type==='power'?.35:n.body?.55:.12;b.st=Math.max(0,b.st-3);b.cw=cdr?22:14;gainPw(b,5)}
  dmg*=b.d.chin;b.lastHit=0;
- if(!n.body&&!blocked){b.fd+=dmg;const bigS=n.type!=='jab',sd=Math.random()<.5?'swA':'swB';b[sd]=Math.min(100,b[sd]+dmg*(bigS?1.5:.8)*(FT.spar?.4:1));
-  if(!FT.spar&&FT.mode==='fight'){if(!b.cut){if(bigS&&Math.random()<(n.type==='power'?.16:.035)*(1.25-b.d.chin*.25)){b.cut=12+dmg*2.5;b.cutS=Math.random()<.5?-1:1;FT.cutT={e:b,t:0};callout(b===F1?"You're cut!":'Cut opened!','#ff5a5a')}}else b.cut=Math.min(100,b.cut+dmg*(bigS?1.4:.7))}}if(n.body){b.hp-=dmg*.45;b.st=Math.max(0,b.st-dmg*1.6);if(!blocked){b.body+=dmg*.6;b.stMax=Math.max(55,100-b.body*.5)}}else b.hp-=dmg;
+ if(!n.body&&!blocked){b.fd+=dmg;const bigS=n.type!=='jab',sd=Math.random()<.5?'swA':'swB';b[sd]=Math.min(100,b[sd]+dmg*(bigS?.42:.18)*(FT.spar?.4:1));
+  if(!FT.spar&&FT.mode==='fight'){if(!b.cut){if(bigS&&Math.random()<(n.type==='power'?.05:.008)*(1.25-b.d.chin*.25)){b.cut=8+dmg*1.2;b.cutS=Math.random()<.5?-1:1;FT.cutT={e:b,t:0};callout(b===F1?"You're cut!":'Cut opened!','#ff5a5a')}}else b.cut=Math.min(100,b.cut+dmg*(bigS?.33:.1))}}if(n.body){b.hp-=dmg*.45;b.st=Math.max(0,b.st-dmg*1.6);if(!blocked){b.body+=dmg*.6;b.stMax=Math.max(55,100-b.body*.5)}}else b.hp-=dmg;
  const rd=rdCur(),k=a===F1?'p':'o';if(a===F1){rd.p+=dmg;if(!blocked)FT.st.pl++}else{rd.o+=dmg;if(!blocked)FT.st.ol++}
  if(!blocked&&rd.pt!==undefined){rd[k+'l']++;if(n.type==='jab')rd[k+'j']++;else rd[k+'w']++;if(n.body)rd[k+'b']++}
  const hp=hitPt(b,n.body),hx=hp.x,hy=hp.y;
@@ -1827,7 +1827,11 @@ function decision(){const cards=judges(),pw=cards.filter(c=>c[0]>c[1]).length,ow
 /* Between rounds each boxer gets back part of the health he lost, more with better stamina.
    Knockdowns lower the ceiling he can recover to. */
 function roundRecovery(){FT.rec={};for(const[e,k]of[[F1,'p'],[F2,'o']]){const cap=Math.max(30,(e.hpCap||100)-e.kdT*6),miss=Math.max(0,cap-e.hp),frac=(.24+clamp((e.d.regen-.065)/.045,0,1)*.16)*(e===F1&&G.fctx==='career'&&C?1+staffV('cutman'):1),g=Math.round(Math.min(miss,miss*frac*(e===F1&&FT.camp&&FT.camp.k==='cardio'?1.25:1)+3));e.hp=Math.min(cap,e.hp+g);e.gh=Math.max(e.gh||0,e.hp);FT.rec[k]=g}}
-function docCheck(){if(FT.spar||FT.mode!=='fight')return false;const bad=[F1,F2].filter(e=>(e.cut||0)>=88||Math.max(e.swA||0,e.swB||0)>=97).sort((a,b)=>b.cut-a.cut)[0];if(!bad)return false;
+function docCheck(){if(FT.spar||FT.mode!=='fight'||FT.round<2)return false;
+ /* the doctor only looks at the worst damage, and often lets it go on */
+ const risk=e=>Math.max((e.cut||0)>=95?clamp(((e.cut||0)-92)/10,.25,.8):0,Math.max(e.swA||0,e.swB||0)>=100?.3:0);
+ const bad=[F1,F2].filter(e=>risk(e)>0).sort((a,b)=>risk(b)-risk(a))[0];if(!bad)return false;
+ if(Math.random()>risk(bad)){setTimeout(()=>callout(bad===F1?'The doctor lets you go on':'The doctor lets him go on','#ffd27a'),500);return false}
  FT.docStop=bad===F1?'you':'him';endFight(bad===F2,'TKO');FT.res.doc=FT.docStop;callout('Doctor stops it!','#ff6a6a');return true}
 function endRound(){bell();if(docCheck())return;if(FT.round<FT.rounds){FT.between=true;roundRecovery();for(const e of[F1,F2]){e.swA=Math.max(0,(e.swA||0)-4);e.swB=Math.max(0,(e.swB||0)-4)}
   {const w=(F2.cut||0)>Math.max(F2.swA,F2.swB)?'cut':'eye';if(w==='cut')F2.cut=Math.max(0,F2.cut-22);else if(F2.swA>F2.swB)F2.swA=Math.max(0,F2.swA-26);else F2.swB=Math.max(0,F2.swB-26)}FT.corner=null;showBetween();setTimeout(()=>SFX.corner(),900);return}decision()}
@@ -1859,7 +1863,7 @@ function showBetween(){const r=FT.rd[FT.round-1],s=FT.st,pct=(l,t)=>t>=5?Math.ro
  ${FT.stakes?`<p class="note" style="margin:.2em 0 .3em"><b class="gold">Side goals:</b> ${FT.stakes.map(k=>stakeLive(k)).join(' · ')}</p>`:''}${cornerUI()}<div class="row"><button class="btn pri" data-o="next">Start round ${FT.round+1}</button></div></div>`)}
 function dmgTxt(e){const sw=Math.max(e.swA||0,e.swB||0),c=e.cut||0,o=[];if(c>=6)o.push(`cut ${c>=70?'<b class="neg">bad</b>':c>=40?'bleeding':'small'}`);if(sw>=12)o.push(`eye ${sw>=70?'<b class="neg">nearly shut</b>':sw>=40?'swelling':'puffy'}`);return o.join(', ')||'clean'}
 function cornerUI(){if(FT.spar)return'';const c=F1.cut||0,sw=Math.max(F1.swA||0,F1.swB||0),ch=FT.corner,need=c>=6||sw>=12,b=(k,l,d)=>`<button class="btn sm ${ch===k?'pri':''}" data-o="corner" data-v="${k}" ${ch&&ch!==k?'disabled':''}>${l}<small style="display:block;font-weight:500;opacity:.8">${d}</small></button>`;
- return`<div class="cornerc"><p style="margin:.1em 0 .35em"><b class="gold">Corner work</b> <span class="muted">· You: ${dmgTxt(F1)} · Him: ${dmgTxt(F2)}${(F2.cut||0)>=70?' · <b class="gold">the doctor is watching his cut</b>':''}${c>=70?' · <b class="neg">one more round of bleeding and the doctor may stop it</b>':''}</span></p>
+ return`<div class="cornerc"><p style="margin:.1em 0 .35em"><b class="gold">Corner work</b> <span class="muted">· You: ${dmgTxt(F1)} · Him: ${dmgTxt(F2)}${(F2.cut||0)>=85?' · <b class="gold">the doctor is watching his cut</b>':''}${c>=88?' · <b class="neg">the doctor is watching your cut. Close it or he may stop it</b>':''}</span></p>
  <div class="row" style="gap:.4em;flex-wrap:wrap">${c>=6?b('cut','Close the cut','Cutman works the cut'):''}${sw>=12?b('eye','Ice the eye','Bring the swelling down'):''}${F1.hp<99||ch==='rest'?b('rest','Catch your breath',need?'+6 health instead':'+6 health'):(!need?'<span class="muted" style="font-size:.9em">Nothing to treat. You\'re fresh.</span>':'')}</div></div>`}
 function showResult(){const r=FT.res,ttl=r.draw?'Draw':r.win?'You win!':'You lose',how=r.method==='KO'||r.method==='TKO'?`by ${r.method}, round ${r.round} (${r.time})${r.doc?' · doctor stoppage':''}`:r.method==='RTD'?'by retirement':r.draw?'Scorecards split':`by ${({UD:'unanimous',SD:'split',MD:'majority'})[r.method]} decision`;
  showOv(`<div class="ovp"><h2 style="color:${r.win?'var(--gold)':r.draw?'var(--ink)':'#ff8080'}">${ttl}</h2><p style="font-size:1.2em;color:var(--ink)">${how}</p>
