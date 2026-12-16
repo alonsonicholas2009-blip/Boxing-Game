@@ -1031,7 +1031,14 @@ const legacyTitle=s=>s>=1400?'Hall of Famer':C.pro.belts.length?'World champion'
 
 /* ================= sound ================= */
 let AC=null;
-function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+/* iPhone: play as a media app (sound even with the silent switch on) and keep the audio engine awake */
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';let UNLK=null;
+function audioSession(){if(navigator.audioSession){try{if(navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}return}
+ if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
+ try{if(!UNLK){UNLK=new Audio(SILENT);UNLK.loop=true;UNLK.setAttribute('playsinline','');UNLK.volume=0.01}const p=UNLK.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function audio(){audioSession();if(AC){if(AC.state!=='running')try{AC.resume()}catch(e){}return}try{AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}}
+['pointerdown','touchend','keydown','click'].forEach(t=>addEventListener(t,()=>{audioSession();if(AC&&AC.state!=='running')try{AC.resume()}catch(e){}},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(e){}});
 function snd(f,d,type='square',v=.06,sl=0,dl=0){if(!AC||!SET.sound)return;v*=SET.vol;const t=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
 function thump(v,fq=900){if(!AC||!SET.sound)return;const n=Math.floor(AC.sampleRate*.12),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fq;const g=AC.createGain();g.gain.value=v*SET.vol;s.connect(f).connect(g).connect(AC.destination);s.start()}
 function noise(dur,fq,type,v,dl=0,q=1){if(!AC||!SET.sound)return;const n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=fq;f.Q.value=q;const g=AC.createGain();g.gain.value=v*SET.vol;s.connect(f).connect(g).connect(AC.destination);s.start(AC.currentTime+dl)}
@@ -4214,7 +4221,8 @@ function salBabble(t){audio();if(!AC)return 0;CV.nodes=[];
   t0+=dur+.022+(sy.end===','?.13:sy.end?.24:0)}
  return t0-AC.currentTime}
 /* say a line and return roughly how long it takes */
-function coachSpeak(t,blips){coachStop();const m=cvMode();if(m==='off'||!t)return 0;
+function coachSpeak(t,blips){coachStop();let m=cvMode();if(m==='off'||!t)return 0;
+ if(m==='sal'){audio();if(!AC||AC.state==='closed')m='voice'}
  if(m==='voice'&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));CV.v=CV.v||pickVoice();if(CV.v){u.voice=CV.v;u.lang=CV.v.lang}else u.lang='en-US';u.pitch=.7;u.rate=1.05;u.volume=1;speechSynthesis.speak(u);return 0}catch(e){}}
  return salBabble(t)}
 function coachPort(c){if(!c||c._d)return;c._d=1;const W=c.width,H=c.height,m=SPR.m;if(m.width!==260){m.width=260;m.height=300}const mg=sprCtx(m);mg.clearRect(0,0,260,300);
