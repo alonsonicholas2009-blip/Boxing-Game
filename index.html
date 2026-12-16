@@ -896,7 +896,7 @@ function myRank(){if(!C||C.phase!=='pro')return null;return crank(C.div,'YOU')}
 function oppStats(f){const ovr=f.ovr??ovrOf(f.rating),b=styleOf(f.style).b,o={};for(const k of SK)o[k]=clamp(Math.round(ovr+b[k]*.5),50,99);return o}
 const ovrStats=s=>Math.round((s.pow+s.spd+s.sta+s.chn)/4);
 /* overall ceiling: how good you can be at your age, and with your ring experience. Gains past it are trimmed. */
-const AGECAP={16:66,17:68,18:71,19:74,20:77,21:80,22:83,23:86,24:89,25:92,26:95,27:97};
+const AGECAP={16:70,17:72,18:74,19:75,20:77,21:80,22:83,23:86,24:89,25:92,26:95,27:97};
 const ageCap=a=>a>=28?99:AGECAP[Math.max(16,a)]||66;
 const expPts=()=>((C.am&&C.am.w+C.am.l)||0)+((C.pro&&C.pro.w+C.pro.l+(C.pro.d||0))||0)*2.5;
 const expCap=()=>Math.min(99,Math.round(72+expPts()*.9));
@@ -2839,11 +2839,11 @@ SCR.create=()=>{const cr=G.cr;return`<div class="head"><h1 class="h1">Create you
 /* ----- hub ----- */
 function nextCard(){
  if(C.phase==='am'){const a=C.am,T=TOURN[a.t],over=C.weight>limitOf(C.div);
-  const list=TOURN.map((t,i)=>{const m=a.medals.find(m=>m.t===i);return`<div class="${i===a.t?'now':''}"><span>${t.n}</span><span>${m?`<span class="tag ${m.type==='gold'?'gold':m.type==='silver'?'blue':'red'}">${m.type[0].toUpperCase()+m.type.slice(1)}</span>`:i<a.t?'<span class="dim">Out early</span>':i===a.t?(a.active?roundName(i,a.r)+' next':'Up next'):'<span class="dim">Later</span>'}</span></div>`}).join('');
+  const list=TOURN.map((t,i)=>{const m=a.medals.find(m=>m.t===i&&(m.s||1)===(a.season||1));return`<div class="${i===a.t?'now':''}"><span>${t.n}</span><span>${m?`<span class="tag ${m.type==='gold'?'gold':m.type==='silver'?'blue':'red'}">${m.type[0].toUpperCase()+m.type.slice(1)}</span>`:i<a.t?'<span class="dim">Out early</span>':i===a.t?(a.active?roundName(i,a.r)+' next':'Up next'):'<span class="dim">Later</span>'}</span></div>`}).join('');
   return`<div class="pnl"><div class="row sp"><h3 class="h3" style="margin:0">Amateur run</h3><span class="tag">${a.w}-${a.l} · ${a.ko} KO</span></div><div class="tour">${list}</div>
   ${a.t<3?`<div class="row"><button class="btn pri" data-a="amFight" ${over?'disabled':''}>${a.active?'Fight the '+roundName(a.t,a.r).toLowerCase():'Enter the '+T.n}</button>${a.t>=1&&!a.active&&age()>=18?`<button class="btn" data-a="turnPro">Turn pro (${ovrStats(C.stats)} OVR)</button>`:''}</div>
   <p class="note">${over?`<span class="neg">${(C.weight-limitOf(C.div)).toFixed(1)} lb over the limit. Cut weight to enter.</span>`:`The draw is 2 to 3 weeks after you enter, then a bout every week. ${age()<18?`You can turn pro at 18 (you're ${age()}).`:a.t>=1?'You can turn pro whenever you like.':'You can turn pro after your first tournament.'}`}</p>`
-  :age()<18?`<p>You've done all three tournaments. You can turn pro at 18 (you're ${age()}).</p><button class="btn pri" data-a="amFight" ${over?'disabled':''}>Enter the National Championships again</button>`:`<p>Amateur career complete. Time to get paid.</p><button class="btn pri" data-a="turnPro">Turn pro (${ovrStats(C.stats)} OVR)</button>`}</div>`}
+  :age()<18?`<p>Season ${a.season||1} is done. You can turn pro at 18 (you're ${age()}).</p><button class="btn pri" data-a="amFight" ${over?'disabled':''}>Start season ${(a.season||1)+1}: City Open</button>`:`<p>Season ${a.season||1} is done. Time to get paid, or run it back.</p><div class="row"><button class="btn pri" data-a="turnPro">Turn pro (${ovrStats(C.stats)} OVR)</button><button class="btn" data-a="amFight" ${over?'disabled':''}>New amateur season</button></div>`}</div>`}
  const D=C.world.divs[C.div],champ=isChamp(D,'YOU'),best=C.offers.reduce((m,o)=>Math.max(m,o.purse-o.exp),-1e9),title=C.offers.find(o=>o.kind==='title');
  return`<div class="pnl"><div class="row sp"><h3 class="h3" style="margin:0">${champ?'Defend your title':'Next fight'}</h3>${champ?'<span class="tag gold">Champion</span>':''}</div>
  <p class="muted" style="margin:.4em 0">${C.offers.length} offer${C.offers.length===1?'':'s'}${C.offers.length?`, best net ${money(best)}`:''}.${title?' <b class="gold">Title shot available!</b>':''}</p>
@@ -4242,7 +4242,7 @@ const A={ tutStart(v){startTutorial(v||'home')}, tutSkip(){SET.tutAsked=1;saveSe
  setDiv(v){v=+v;if(C.weight>limitOf(v))return;const D=C.world.divs[C.div];{const mine=beltsOf(D,'YOU');if(mine.length){const L=divList(C.div).filter(f=>!f.me&&!isChamp(D,f.id));giveBelts(D,'YOU',L[0].id);news(`You vacate the ${titleTxt(mine,C.div)}.`)}}
   C.div=v;C.pro.rating=Math.max(1000,C.pro.rating-60);news(`You move to ${DIVS[v].n}.`);if(C.phase==='pro')genOffers();saveC();G.msg={t:'Welcome to '+DIVS[v].n+'.'};go('hub')},
  offer(v){G.offer=C.offers[+v];G.fctx='career';G.me=meFromCareer();go('prefight')},
- amFight(){if(C.am.t>=3&&age()<18&&!C.booked)C.am.t=2;if(C.weight>limitOf(C.div)||C.am.t>=3)return;const a=C.am;
+ amFight(){if(C.am.t>=3&&!C.booked){C.am.t=0;C.am.season=(C.am.season||1)+1;news(`Amateur season ${C.am.season} begins with the City Open.`)}if(C.weight>limitOf(C.div)||C.am.t>=3)return;const a=C.am;
   if(!C.booked){if(!a.active){a.active=true;a.r=0;a.ven=AMVEN[a.t]();bookAm(mri(2,3));news(`You enter the ${TOURN[a.t].n} at ${a.ven.n}.`);saveC();G.msg={t:`Entered the ${TOURN[a.t].n}. The draw is ${dateStr(C.booked.week)}.`};return render()}bookAm(0)}
   if(!fightNight())return;G.offer=C.booked.o;G.fctx='career';G.me=meFromCareer();go('prefight')},
  fightNow(){const o=G.offer,f=o.f||getF(o.id);audio();FT.venue=o.venue||{type:'big',n:''};
@@ -4489,9 +4489,9 @@ const freshPick=list=>{C.socR=C.socR||[];const L=list.filter(x=>!C.socR.includes
 function careerAfter(r){const o=G.offer,f=o.f||getF(o.id),lines=[],cells=[],ovr0=ovrStats(C.stats),ovrC=()=>{const v=ovrStats(C.stats),d=v-ovr0;return v+' OVR'+(d?` <small class="${d>0?'pos':'neg'}">${d>0?'+':''}${d}</small>`:'')};let headline=null;C.booked=null;
  const res=r.draw?'D':r.win?'W':'L',mtxt=r.method==='KO'||r.method==='TKO'?`${r.method} R${r.round}`:r.method;
  if(o.kind==='am'){const a=C.am,T=TOURN[a.t];if(r.win){a.w++;if(r.method==='KO'||r.method==='TKO')a.ko++}else a.l++;
-  if(r.win&&!r.draw){a.r++;if(a.r>=T.rounds){a.medals.push({t:a.t,type:'gold'});headline=`${T.n} champion!`;a.active=false;a.t++}else lines.push(`On to the ${roundName(a.t,a.r).toLowerCase()}.`)}
-  else{const left=T.rounds-a.r;const type=left===1?'silver':left===2?'bronze':null;if(type){a.medals.push({t:a.t,type});headline=`${type[0].toUpperCase()+type.slice(1)} medal at the ${T.n}`}else lines.push('Out of the tournament.');a.active=false;a.t++}
-  if(a.t>=3)lines.push(age()<18?`You can turn pro at 18. Until then, keep entering the Nationals.`:'Your amateur career is complete. Turn pro from your hub.');else if(!a.active&&a.t>=1)lines.push(`You're a ${ovrStats(C.stats)} OVR. Most boxers turn pro around 65–70.`);
+  if(r.win&&!r.draw){a.r++;if(a.r>=T.rounds){a.medals.push({t:a.t,type:'gold',s:a.season||1});headline=`${T.n} champion!`;a.active=false;a.t++}else lines.push(`On to the ${roundName(a.t,a.r).toLowerCase()}.`)}
+  else{const left=T.rounds-a.r;const type=left===1?'silver':left===2?'bronze':null;if(type){a.medals.push({t:a.t,type,s:a.season||1});headline=`${type[0].toUpperCase()+type.slice(1)} medal at the ${T.n}`}else lines.push('Out of the tournament.');a.active=false;a.t++}
+  if(a.t>=3)lines.push(age()<18?`Season over. A new amateur season starts with the City Open. You can turn pro at 18.`:'Season over. Turn pro from your hub, or start a new amateur season.');else if(!a.active&&a.t>=1)lines.push(`You're a ${ovrStats(C.stats)} OVR. Most boxers turn pro around 65–70.`);
   C.hist.unshift({w:C.week,n:f.name,k:o.label,r:res,m:mtxt,p:null});C.fat=Math.min(100,C.fat+18);const xp=fightXP(r.win?3:1);
   {const md=headline&&/champion|medal/i.test(headline)?a.medals[a.medals.length-1]:null;if(md){const prize=Math.round({gold:450,silver:220,bronze:110}[md.type]*[1,1.6,2.5][md.t]);C.money+=prize;lines.push(`Prize money: ${money(prize)}.`);cells.push(['Prize',money(prize),'pos']);const n={gold:4,silver:2,bronze:1}[md.type];{const P={...C.stats};for(let i=0;i<n;i++){const k=SK[i%4];C.stats[k]=Math.min(99,C.stats[k]+1)}capFix(P)}xp.push(`medal bonus +${n} to your attributes`)}}
   cells.push(['Amateur record',a.w+'-'+a.l],['Overall',ovrC(),'gold'],['Fatigue',Math.round(C.fat)]);if(xp.length)lines.push('Fight experience: '+xp.join(', ')+'.');
@@ -4514,7 +4514,7 @@ function careerAfter(r){const o=G.offer,f=o.f||getF(o.id),lines=[],cells=[],ovr0
  else if(--p.promo.left<=0){lines.push(`Your contract with ${p.promo.n} is up.`);p.promo=null;G.pendingPromo=promoOffers();G.pendingKind='renew'}
  if(o.rematch){lines.push(r.win?`Revenge. You beat ${f.name} in the rematch.`:`${f.name} beats you twice. The rivalry is his, for now.`)}else if(o.grudge){lines.push(r.win?`Grudge settled. ${f.name} has nothing left to say.`:`${f.name} gets the last word, for now.`);C.rival=r.win?null:C.rival}
  if(o.head){const W=C.world,ha=W.f[o.head.a],hb=W.f[o.head.b];if(ha&&hb){const HD=W.divs[o.head.di],hbc=isChamp(HD,hb.id),tl=o.head.title&&(isChamp(HD,ha.id)||hbc);bout(hbc?hb:ha,hbc?ha:hb,tl,o.head.di);const x=W.res[0];lines.push(`Main event: ${x.wn} beat ${x.ls} (${x.m}).`)}}
- spAfter(r,lines,cells);injAfter(r,lines);{const ko=/KO/.test(r.method)&&!r.win,wk=Math.min(14,4+Math.round(o.rounds/3)+(ko?4:0)+(r.kd&&r.kd.p?2:0));advance(wk);lines.push(`Recovery${ko?' and a medical suspension':''}: ${wk} weeks pass.`)}const rank1=myRank();
+ spAfter(r,lines,cells);injAfter(r,lines);{const ko=/KO/.test(r.method)&&!r.win,fought=r.round||o.rounds,quick=r.win&&/KO/.test(r.method)&&fought<=3&&!(r.kd&&r.kd.p),wk=Math.min(14,3+Math.round(fought/3)+(ko?5:0)+(r.kd&&r.kd.p?2*r.kd.p:0));advance(wk);lines.push(quick?`Quick night's work. Only ${wk} weeks to recover.`:`Recovery${ko?' and a medical suspension':''}: ${wk} weeks pass.`)}const rank1=myRank();
  cells.push(['Purse',money(purse)],['Fight costs',o.exp?'−'+money(o.exp):'Covered',o.exp?'neg':''],['Net',money(net),net<0?'neg':'pos'],['Overall',ovrC(),'gold'],['Rank',rank1===0?'Champion':rank1>RMAX?'Unranked':'#'+rank1,rank1===0?'gold':''],['Money',money(C.money),C.money<0?'neg':'']);
  if(rank0!==null&&rank1!==null&&rank1<rank0&&rank1>0)lines.push(`You climb from #${rank0} to #${rank1}.`);
  fansAfter(o,r,cells);socialAfterFight(o,r,f);milestones(r,o,f,rank0,rank1);if(!r.win&&!r.draw&&o.kind!=='defense'&&!o.rematch)C.rematch={id:f.id,w:C.week+mri(4,7)};goalsCheck();G.post={res:r,opp:f.name,label:`${kindOf(o)[0]} · ${CARDS[o.card||'club'].n} · ${BILL[o.bill||0][0]} · ${o.venue?o.venue.n:''}`,headline,lines,cells};saveC();postCS(o,r,f,headline,()=>{G.scr='post';render()})}
