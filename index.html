@@ -843,8 +843,8 @@ const COACH={skin:'#8d5a3b',hair:'short',hc:'#c9c9c9',facial:'mustache',trunks:'
 const HERO={skin:'#b0714a',hair:'braids',hc:'#16110f',facial:'goatee',trunks:'#f1b72c',trim:'#1b1b1f',gloves:'#d7263d'};
 
 /* ================= settings ================= */
-const SET=Object.assign({fmus:true,radio:'auto',cuts:true,music:true,mvol:.5,diff:'normal',roundSec:60,exRounds:3,sound:true,vol:.7,hints:true,warn:true,seenHelp:false,cvoice:('speechSynthesis' in window)?'voice':'blip',aim:'touch',btn:1,haptic:true},load('jb2_settings')||{});
-const saveSet=()=>store('jb2_settings',SET);
+const SET=Object.assign({fmus:true,radio:'auto',cuts:true,music:true,mvol:.5,diff:'normal',roundSec:60,exRounds:3,sound:true,vol:.7,hints:true,warn:true,seenHelp:false,cvoice:'sal',aim:'touch',btn:1,haptic:true},load('jb2_settings')||{});
+const saveSet=()=>store('jb2_settings',SET);if(!SET.cv2){SET.cv2=1;SET.cvoice='sal';saveSet()}
 
 /* ================= world ================= */
 /* OVR scale: everything stored and shown on 0-99. The fight engine was tuned on an older scale; EU() converts back. */
@@ -2655,7 +2655,7 @@ SCR.settings=()=>`<div class="head"><h1 class="h1">Settings</h1><button class="b
  <div class="set"><div class="pnl"><h3 class="h3">Gameplay</h3>${srow('Difficulty',seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard'],['pro','Pro']]),'How fast opponents wind up and how hard they hit')}${srow('Round length',seg('roundSec',[[30,'30s'],[60,'1m'],[90,'1.5m'],[120,'2m']]),'Real time per round. The clock still shows 3:00')}${srow('Exhibition rounds',seg('exRounds',[[3,'3'],[6,'6'],[10,'10'],[12,'12']]))}</div>
  <div class="pnl"><h3 class="h3">Fight screen</h3>${srow('Control guide',seg('hints',[[true,'Show'],[false,'Hide']]),'Key reminders along the bottom of the ring')}${srow('Punch warnings',seg('warn',[[true,'On'],[false,'Off']]),'A red ! when a power punch is coming')}${srow('Cutscenes & replays',seg('cuts',[[true,'On'],[false,'Off']]))}</div>
  <div class="pnl"><h3 class="h3">Touch controls</h3>${srow('Aim assist',seg('aim',[['touch','Touch'],['all','Always'],['off','Off']]),'Keeps you lined up so punches don\'t miss sideways')}${srow('Button size',seg('btn',[[1,'Normal'],[1.2,'Large'],[1.4,'Huge']]))}${srow('Vibration',seg('haptic',[[true,'On'],[false,'Off']]))}</div>
- <div class="pnl"><h3 class="h3">Sound</h3>${srow('Sound',seg('sound',[[true,'On'],[false,'Off']]))}${srow('Effects',`<input type="range" min="0" max="1" step=".05" value="${SET.vol}" data-s="vol" aria-label="Effects volume">`)}${srow('Coach Sal',seg('cvoice',[['voice','Voice'],['blip','Blips'],['off','Off']]),'How the coach talks in the tutorial and tour')}${srow('Music',seg('music',[[true,'On'],[false,'Off']]))}${srow('In fights',seg('fmus',[[true,'On'],[false,'Off']]))}${srow('Music volume',`<input type="range" min="0" max="1" step=".05" value="${SET.mvol}" data-s="mvol" aria-label="Music volume">`)}</div>
+ <div class="pnl"><h3 class="h3">Sound</h3>${srow('Sound',seg('sound',[[true,'On'],[false,'Off']]))}${srow('Effects',`<input type="range" min="0" max="1" step=".05" value="${SET.vol}" data-s="vol" aria-label="Effects volume">`)}${srow('Coach Sal',seg('cvoice',[['sal','Sal'],['voice','Phone voice'],['off','Off']]),'How the coach talks in the tutorial and tour')}${srow('Music',seg('music',[[true,'On'],[false,'Off']]))}${srow('In fights',seg('fmus',[[true,'On'],[false,'Off']]))}${srow('Music volume',`<input type="range" min="0" max="1" step=".05" value="${SET.mvol}" data-s="mvol" aria-label="Music volume">`)}</div>
  <div class="pnl"><h3 class="h3">Gym radio</h3>${seg('radio',RADIO)}<h3 class="h3" style="margin-top:.7em">Career save</h3>${load('jb2_career')?(G.confirm==='reset'?`<div class="row"><button class="btn sm red" data-a="resetCareer">Delete it</button><button class="btn sm" data-a="confirm" data-v="">Cancel</button></div>`:`<button class="btn sm" data-a="confirm" data-v="reset">Delete career save</button>`):'<p class="dim" style="margin:0">No career saved.</p>'}</div>
  <div class="pnl kbonly"><h3 class="h3">Keyboard</h3><div class="kbh">${HELP}</div></div></div>`;
 const srow=(l,c,t)=>`<div class="srow"${t?` title="${t}"`:''}><span>${l}</span>${c}</div>`;
@@ -4194,12 +4194,29 @@ function pickVoice(){try{if(!('speechSynthesis' in window))return null;const vs=
  for(const p of['Daniel','Fred','Rocko','Reed','Aaron','Arthur','Rishi','Google UK English Male','Microsoft Guy','Microsoft David','Microsoft Mark','Male','Alex'])
   {const v=en.find(v=>v.name.includes(p));if(v)return v}return en.find(v=>/en[-_]US/i.test(v.lang))||en[0]}catch(e){return null}}
 try{if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{CV.v=pickVoice()})}}catch(e){}
-const cvMode=()=>SET.sound?(SET.cvoice||'voice'):'off';
-function coachStop(){try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}clearInterval(coachStop.bt)}
-/* say a line: a real voice when the device has one, otherwise retro blips */
-function coachSpeak(t,blips){coachStop();const m=cvMode();if(m==='off'||!t)return;
- if(m==='voice'&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));CV.v=CV.v||pickVoice();if(CV.v){u.voice=CV.v;u.lang=CV.v.lang}else u.lang='en-US';u.pitch=.7;u.rate=1.05;u.volume=1;speechSynthesis.speak(u);return}catch(e){}}
- if(blips||m==='blip'){audio();let n=0;const N=Math.min(40,Math.round(String(t).length/3));coachStop.bt=setInterval(()=>{if(++n>N)return clearInterval(coachStop.bt);snd(150+Math.random()*90,.045,'square',.035)},55)}}
+const cvMode=()=>SET.sound?(SET.cvoice==='blip'?'sal':SET.cvoice||'sal'):'off';
+function coachStop(){try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}clearInterval(coachStop.bt);for(const n of CV.nodes||[])try{n.stop()}catch(e){}CV.nodes=[]}
+/* Sal's own voice: a gruff, low mumble, one vowel sound per syllable, in the rhythm of the line (like old console games) */
+const FORM={a:[730,1090],e:[530,1840],i:[310,2200],y:[310,2200],o:[570,840],u:[440,1020]};
+function salBabble(t){audio();if(!AC)return 0;CV.nodes=[];
+ const words=String(t).replace(/<[^>]+>/g,'').split(/\s+/).filter(Boolean),syl=[];
+ for(const w of words){const vs=w.toLowerCase().match(/[aeiouy]+/g)||['u'];vs.slice(0,3).forEach((v,k)=>syl.push({v:v[0],end:k===Math.min(vs.length,3)-1?(w.match(/[.!?,]$/)||[''])[0]:'',stress:k===0&&w.length>3}))}
+ if(!CV.nz){const b=AC.createBuffer(1,AC.sampleRate*.05,AC.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;CV.nz=b}
+ const vol=.55*(SET.vol??.7),out=AC.createGain();out.gain.value=vol;out.connect(AC.destination);
+ let t0=AC.currentTime+.04;const N=Math.min(syl.length,46);let q=0;
+ for(let i=0;i<N;i++){const sy=syl[i],last=i===N-1||sy.end,dur=(sy.stress?.12:.09)+Math.random()*.03;
+  const qn=sy.end==='?'||(last&&/\?\s*$/.test(t)),ex=/!/.test(sy.end);
+  let f=98+(sy.stress?14:0)+Math.sin(i*1.9)*9+Math.random()*6;if(qn)f*=1.28;else if(sy.end==='.'||(last&&!ex))f*=.86;if(ex)f*=1.12;
+  const F=FORM[sy.v]||FORM.u,env=AC.createGain();env.gain.setValueAtTime(0,t0);env.gain.linearRampToValueAtTime(ex?1.25:1,t0+.015);env.gain.setValueAtTime(ex?1.1:.9,t0+dur*.7);env.gain.linearRampToValueAtTime(0,t0+dur);
+  for(const [fq,gn] of [[F[0],2.6],[F[1],1.4]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=7;const g=AC.createGain();g.gain.value=gn;env.connect(bp);bp.connect(g);g.connect(out)}
+  for(const det of[1,1.012]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*det,t0);o.frequency.linearRampToValueAtTime(f*det*(qn?1.12:last?.9:.97),t0+dur);o.connect(env);o.start(t0);o.stop(t0+dur+.02);CV.nodes.push(o)}
+  if(Math.random()<.45){const n=AC.createBufferSource();n.buffer=CV.nz;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=2400;const ng=AC.createGain();ng.gain.setValueAtTime(.18,t0);ng.gain.linearRampToValueAtTime(0,t0+.025);n.connect(hp);hp.connect(ng);ng.connect(out);n.start(t0);n.stop(t0+.03);CV.nodes.push(n)}
+  t0+=dur+.022+(sy.end===','?.13:sy.end?.24:0)}
+ return t0-AC.currentTime}
+/* say a line and return roughly how long it takes */
+function coachSpeak(t,blips){coachStop();const m=cvMode();if(m==='off'||!t)return 0;
+ if(m==='voice'&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));CV.v=CV.v||pickVoice();if(CV.v){u.voice=CV.v;u.lang=CV.v.lang}else u.lang='en-US';u.pitch=.7;u.rate=1.05;u.volume=1;speechSynthesis.speak(u);return 0}catch(e){}}
+ return salBabble(t)}
 function coachPort(c){if(!c||c._d)return;c._d=1;const W=c.width,H=c.height,m=SPR.m;if(m.width!==260){m.width=260;m.height=300}const mg=sprCtx(m);mg.clearRect(0,0,260,300);
  const e={state:'idle',guard:false,st:100,seed:1,walk:0,pn:null};setView(mg,1.55,130,355);const P=fpose(e);P.gL={x:-34,y:-96,s:1};P.gR={x:34,y:-96,s:1};drawFrontFig(SAL_LOOK,P,true,0);finishSprite(m,false);
  const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#2a2770';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,236,200,.08)';g.fillRect(0,0,W,H*.5);g.drawImage(m,70,62,120,120,0,0,W,H)}
@@ -4224,10 +4241,10 @@ const TS=[
 function coachBox(S,T){const el=$('#coachBox');if(!el)return;const txt=S?tTxt(S):'';
  el.innerHTML=`<canvas class="cport" width="72" height="72"></canvas><div class="cb"><div class="cbh"><b>Coach Sal</b><span>${T.i+1}/${TS.length}</span></div><p class="cbt"></p>
   <div class="cbr">${S&&S.tap?`<button class="btn sm pri" data-tut="next">${S.end?'Finish':'Next'}</button>`:`<span class="cbg" id="cbGoal"></span>`}<button class="btn sm" data-tut="skip">Skip tutorial</button></div></div>`;
- coachPorts();coachType(el.querySelector('.cbt'),txt);coachSpeak(txt);tutGoal()}
-function coachType(p,txt){clearInterval(coachType.t);let i=0;p.textContent='';const b=$('#coachBox');b&&b.classList.add('talk');
- coachType.t=setInterval(()=>{i+=2;p.textContent=txt.slice(0,i);if(i>=txt.length){clearInterval(coachType.t);const b=$('#coachBox');b&&b.classList.remove('talk')}},28);p.onclick=()=>{i=txt.length}}
-function coachLine(t){const p=$('#coachBox .cbt');if(p)coachType(p,t);coachSpeak(t)}
+ coachPorts();const d=coachSpeak(txt);coachType(el.querySelector('.cbt'),txt,d);tutGoal()}
+function coachType(p,txt,dur){clearInterval(coachType.t);let i=0;p.textContent='';const b=$('#coachBox');b&&b.classList.add('talk');const st=dur>0?Math.max(1,txt.length/(dur/.028)):2;
+ coachType.t=setInterval(()=>{i+=st;p.textContent=txt.slice(0,Math.round(i));if(i>=txt.length){clearInterval(coachType.t);const b=$('#coachBox');b&&b.classList.remove('talk')}},28);p.onclick=()=>{i=txt.length}}
+function coachLine(t){const d=coachSpeak(t),p=$('#coachBox .cbt');if(p)coachType(p,t,d)}
 function tutGoal(){const T=FT.tut,el=$('#cbGoal');if(!T||!el)return;const S=TS[T.i];el.textContent=S.n?`${Math.min(T.cnt,S.n)} / ${S.n}`:'Your move'}
 function startTutorial(from){audio();coachStop();if(FT.on)return;
  const career=from==='hub'&&C;const me=career?meFromCareer():{name:'You',look:{...HERO,stance:'orth'},height:70,reach:72,stats:{pow:62,spd:62,sta:62,chn:62},style:'bp'};
