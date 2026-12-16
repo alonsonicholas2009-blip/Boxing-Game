@@ -2653,7 +2653,7 @@ SCR.home=()=>{const s=load('jb2_career'),ok=s&&!s.done;
  return`<section class="home"><div><h1 class="logo">JAWBREAKER<span>Boxing career</span></h1><p class="lede">Build a fighter, pick your division, and go from your first amateur bout to a world title.</p>
  <div class="menu">${ok?`<button class="mbtn pri" data-a="continue"><b>Continue career</b><span>${esc(s.name)} · ${esc(DIVS[s.div].n)} · ${s.phase==='am'?'Amateur '+s.am.w+'-'+s.am.l:'Pro '+recStr(s.pro)}</span></button>
  <button class="mbtn" data-a="newCareer"><b>New career</b><span>Replaces your current save</span></button>`:`<button class="mbtn pri" data-a="newCareer"><b>Career mode</b><span>Create your boxer and start your story</span></button>`}
- <button class="mbtn" data-a="tutStart" data-v="home"><b>Tutorial</b><span>Coach Sal teaches you the basics in the ring</span></button>  <button class="mbtn" data-a="go" data-v="ex"><b>Exhibition</b><span>One fight. Any two boxers, any division.</span></button>
+ <button class="mbtn" data-a="go" data-v="ex"><b>Exhibition</b><span>One fight. Any two boxers, any division.</span></button>
  <button class="mbtn" data-a="roster"><b>Roster editor</b><span>Rename and restyle any fighter</span></button>
  <button class="mbtn" data-a="go" data-v="hof"><b>Hall of Fame</b><span>Your finished careers and the legends of the ring</span></button>
  <button class="mbtn" data-a="go" data-v="settings"><b>Settings</b><span>Difficulty, round length, sound, controls</span></button></div></div>
@@ -3848,7 +3848,7 @@ SCR.prefight=()=>{const o=G.offer,f=o.f||getF(o.id),me=G.me,os=oppStats(f),ms=me
 
 /* ----- training, gym, division ----- */
 SCR.train=()=>{const g=gymOf(C.gym),afford=C.money>=g.fee;
- return`${msgHtml()}<div class="head"><div><h1 class="h1">Train</h1><p class="muted">Session ${C.ts||0}/${MAXS} this week · injury risk ${Math.round(injRisk()*100)}% · ${g.n} · ${money(g.fee)}/session · you have <span class="${C.money<0?'neg':''}">${money(C.money)}</span> · fatigue ${Math.round(C.fat)}</p></div><button class="btn" data-a="go" data-v="hub">Back</button></div>
+ return`${msgHtml()}<div class="head"><div><h1 class="h1">Train</h1><p class="muted">Session ${C.ts||0}/${MAXS} this week · injury risk ${Math.round(injRisk()*100)}% · ${g.n} · ${money(g.fee)}/session · you have <span class="${C.money<0?'neg':''}">${money(C.money)}</span> · fatigue ${Math.round(C.fat)}</p></div><div class="row" style="gap:.4em;flex-wrap:nowrap"><button class="btn sm" data-a="tutStart" data-v="train">Lesson with Sal</button><button class="btn" data-a="go" data-v="hub">Back</button></div></div>
  ${C.inj?`<div class="toast bad">Injured: ${esc(injTxt())}. No training until it heals. Rest or skip ahead.</div>`:''}${!afford?`<div class="toast bad">You can't cover the gym fee, so you'll train on your own for free at about half the gains.</div>`:C.fat>50?`<div class="toast bad">You're tired (fatigue ${Math.round(C.fat)}). Gains are smaller. Consider resting.</div>`:''}
  <div class="g4">${SK.map(k=>`<div class="pnl"><div class="row sp"><h3 class="h3" style="margin:0">${SN[k]}</h3><span>${g.focus===k?'<span class="tag gold">Coach +30%</span> ':''}${trainBoost(k)>0?`<span class="tag green">Gym +${Math.round(trainBoost(k)*100)}%</span>`:''}</span></div>
   <div class="big" style="margin:.2em 0">${Math.round(C.stats[k])}</div><div class="bar"><i style="width:${C.stats[k]}%"></i></div><p class="note" style="min-height:2.6em">${SDESC[k]}</p>
@@ -4100,7 +4100,7 @@ const A={ tutStart(v){startTutorial(v||'home')}, tutSkip(){SET.tutAsked=1;saveSe
   if(v===cr.step+1){const err=crCheck(cr);if(err){G.crErr=err;render();const i=$('[data-f=name]');if(i)i.focus();return}}cr.step=v;render()},
  look(v){const[f,val]=v.split('|');G.cr.look[f]=val;render()},
  cpick(v){const[f,val]=v.split('|');G.cr[f]=val;render()},
- startCareer(){const cr=G.cr;if(cr.step<4)return;if(cr.path==='pro'&&+cr.age<18){G.crErr='You have to be 18 to box as a pro. Start as an amateur, or set your age to 18 or older.';return render()}if(!cr.name.trim()){cr.step=0;render();const i=$('[data-f=name]');if(i){i.focus();i.placeholder='Pick a ring name first'}return}createCareer({...cr,name:cr.name.trim(),nick:cr.nick.trim(),home:cr.home.trim()});fanfare();G.msg={t:C.phase==='am'?'Welcome to the amateurs. Enter the City Open when you feel ready.':'Welcome to the pros. Your first offers are waiting, but you pay your own way for now.'};go('hub')},
+ startCareer(){const cr=G.cr;if(cr.step<4)return;if(cr.path==='pro'&&+cr.age<18){G.crErr='You have to be 18 to box as a pro. Start as an amateur, or set your age to 18 or older.';return render()}if(!cr.name.trim()){cr.step=0;render();const i=$('[data-f=name]');if(i){i.focus();i.placeholder='Pick a ring name first'}return}createCareer({...cr,name:cr.name.trim(),nick:cr.nick.trim(),home:cr.home.trim()});fanfare();G.msg={t:C.phase==='am'?'Welcome to the amateurs. Enter the City Open when you feel ready.':'Welcome to the pros. Your first offers are waiting, but you pay your own way for now.'};go('hub');if(!SET.tutDone)startTutorial('hub')},
  rest(){if(C.fat<=0&&!C.inj){G.msg={t:"You're already fresh. Rest days only help when you're tired.",bad:1};SFX.error();return render()}if(fightNight()){G.msg={t:"It's fight night. Go fight.",bad:1};return render()}if((C.ts||0)>=MAXS){G.msg={t:'No days left this week. Skip to next week with the calendar.',bad:1};return render()}C.ts=(C.ts||0)+1;C.fat=Math.max(0,C.fat-15-Math.round(restBonus()/2));let t='Rest day. Fatigue down.';
   if(Math.random()<.35){const e=pick([['A local diner sponsors you: +$150.',()=>C.money+=150],['You catch a cold: +15 fatigue.',()=>C.fat=Math.min(100,C.fat+15)],['You spar with a visiting pro: +1 Speed.',()=>C.stats.spd=Math.min(99,C.stats.spd+1)],['You run the pier at dawn: +1 Stamina.',()=>C.stats.sta=Math.min(99,C.stats.sta+1)],['Fan mail arrives. It feels nice.',()=>0],['You chop wood all week: +1 Power.',()=>C.stats.pow=Math.min(99,C.stats.pow+1)]]);e[1]();t=e[0];news(t)}
   SFX.rest();saveC();G.msg={t:t+` Day ${C.ts}/${MAXS} this week.`};render()},
@@ -4258,7 +4258,7 @@ function coachType(p,txt,dur){clearInterval(coachType.t);let i=0;p.textContent='
 function coachLine(t){const d=coachSpeak(t),p=$('#coachBox .cbt');if(p)coachType(p,t,d);return d||0}
 function tutGoal(){const T=FT.tut,el=$('#cbGoal');if(!T||!el)return;const S=TS[T.i];el.textContent=S.n?`${Math.min(T.cnt,S.n)} / ${S.n}`:'Your move'}
 function startTutorial(from){audio();coachStop();if(FT.on)return;
- const career=from==='hub'&&C;const me=career?meFromCareer():{name:'You',look:{...HERO,stance:'orth'},height:70,reach:72,stats:{pow:62,spd:62,sta:62,chn:62},style:'bp'};
+ const career=(from==='hub'||from==='train')&&C;const me=career?meFromCareer():{name:'You',look:{...HERO,stance:'orth'},height:70,reach:72,stats:{pow:62,spd:62,sta:62,chn:62},style:'bp'};
  const cd=fdef({name:'Coach Sal',look:SAL_LOOK,height:69,reach:71,stats:{pow:40,spd:45,sta:60,chn:60},style:'bp'});
  FT.venue={type:'gym',lvl:0,n:'home'};G.fctx='tut';SET.tutAsked=1;saveSet();
  startFight(playerDef(me),cd,1,()=>{},{spar:1,tut:1});
@@ -4283,7 +4283,7 @@ function tutTick(){const T=FT.tut;if(!T)return;T.t++;F1.hp=F2.hp=100;F1.st=Math.
 function tutEnd(done){const T=FT.tut;coachStop();clearInterval(coachType.t);FT.tut=null;drillHint('');{const pw=$('#padPw');if(pw)pw.classList.remove('hint')}
  document.body.classList.remove('tutmode');const cb=$('#coachBox');if(cb)cb.innerHTML='';$('#plA').style.visibility=$('#plB').style.visibility='';
  SET.tutAsked=1;if(done){SET.tutDone=1;SET.seenHelp=true}saveSet();exitFightView();G.fctx=null;
- if(T&&T.from==='hub'&&C){G.tour=C.toured?null:0;G.msg=done?{t:"Coach Sal: \"Now let's get you a fight.\""}:null;go('hub')}else go('home')}
+ if(T&&T.from==='train'&&C){go('train')}else if(T&&T.from==='hub'&&C){G.tour=C.toured?null:0;G.msg=done?{t:"Coach Sal: \"Now let's get you a fight.\""}:null;go('hub')}else go('home')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tut]');if(!b||!FT.tut)return;e.stopPropagation();const v=b.dataset.tut;
  if(v==='skip'){tutEnd(false);return}if(v==='next'){const S=TS[FT.tut.i];if(S&&S.end)tutEnd(true);else tutGo(FT.tut.i+1)}},true);
 function startSpar(){const b=trainBlock();if(b){G.msg={t:b,bad:1};return render()}audio();const R2=RNG;RNG=seeded(hashS(C.name+'spar'+C.week));const look={...randLook(),stance:Math.random()<.25?'south':'orth'},nm=pick(FIRST)+' '+pick(LAST);RNG=R2;
