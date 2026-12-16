@@ -895,6 +895,17 @@ function myP4P(){if(!C||C.phase!=='pro')return -1;return p4pList().findIndex(e=>
 function myRank(){if(!C||C.phase!=='pro')return null;return crank(C.div,'YOU')}
 function oppStats(f){const ovr=f.ovr??ovrOf(f.rating),b=styleOf(f.style).b,o={};for(const k of SK)o[k]=clamp(Math.round(ovr+b[k]*.5),50,99);return o}
 const ovrStats=s=>Math.round((s.pow+s.spd+s.sta+s.chn)/4);
+/* overall ceiling: how good you can be at your age, and with your ring experience. Gains past it are trimmed. */
+const AGECAP={16:66,17:68,18:71,19:74,20:77,21:80,22:83,23:86,24:89,25:92,26:95,27:97};
+const ageCap=a=>a>=28?99:AGECAP[Math.max(16,a)]||66;
+const expPts=()=>((C.am&&C.am.w+C.am.l)||0)+((C.pro&&C.pro.w+C.pro.l+(C.pro.d||0))||0)*2.5;
+const expCap=()=>Math.min(99,Math.round(72+expPts()*.9));
+const ovrCap=()=>Math.min(ageCap(age()),expCap());
+const capWhy=()=>ageCap(age())<=expCap()?`age ${age()}`:`ring experience`;
+function capFix(prev){const lim=Math.max(ovrCap(),ovrStats(prev));if(ovrStats(C.stats)<=lim)return false;const nw={...C.stats};let lo=0,hi=1;
+ for(let i=0;i<22;i++){const m=(lo+hi)/2,t={};for(const k of SK)t[k]=prev[k]+(nw[k]-prev[k])*m;if(ovrStats(t)<=lim)lo=m;else hi=m}
+ for(const k of SK)C.stats[k]=Math.floor((prev[k]+(nw[k]-prev[k])*lo)*10)/10;return true}
+const capLine=()=>`OVR cap ${ovrCap()} (${capWhy()})`;
 
 /* ================= career ================= */
 const saveC=()=>{if(C)store('jb2_career',C)};
@@ -913,7 +924,7 @@ function createCareer(cr){
  if(C.phase==='pro')genOffers();saveC()}
 const basePurse=r=>300*Math.pow(1.0036,r-1100);
 function journeyman(R){const id='j'+(C.jn++);const f=genFighter(C.div,R,id);f.journey=true;f.w=mri(2,12);f.l=mri(3,15);f.ko=Math.round(f.w*.4);f.nick='';C.world.f[id]=f;return f}
-function birthday(){const a=age();news(`Happy birthday. You turn ${a}.`);
+function birthday(){const a=age();C.bdayCS=a;news(`Happy birthday. You turn ${a}.${a<=28?` Your overall cap is now ${ovrCap()}.`:''}`);
  if(a>=32){const lost=[];const n=Math.max(1,(a>=36?3:a>=34?2:1)-(empHas('sci')?1:0));for(let i=0;i<n;i++){const k=pick(['spd','spd','sta','pow','chn']);const d=empHas('sci')?mri(1,2):mri(1,3);C.stats[k]=Math.max(50,C.stats[k]-d);lost.push(`−${d} ${SN[k]}`)}news('Age catches up: '+lost.join(', ')+'.')}
  if(a>=42)C.done='age'}
 /* ----- fight cards, billing, venues ----- */
@@ -1026,7 +1037,7 @@ const roundName=(t,r)=>(TOURN[t].rounds===4?['Round of 16','Quarterfinal','Semif
 function amHead(){let b=C.am.w*15;for(const m of C.am.medals)b+=MEDAL[m.type][m.t];return Math.min(1480,1100+b)}
 function promoOffers(){const R=C.pro.rating,el=PROMOS.filter(p=>p.min<=R+60||(C.fans||0)>=CARDS[PROMO_CARDS[p.id][0]].need*.3);const L=el.slice(-3);if(L.length<2)L.unshift(PROMOS[0]);
  return[...new Set(L)].map(p=>({id:p.id,n:p.n,d:p.d,purse:+(p.purse*mr(.95,1.08)).toFixed(2),bonus:Math.round(p.bonus*mr(.8,1.2)*(1+Math.max(0,R-1100)/900)/100)*100,fights:6}))}
-function fightXP(n){const g={};for(let i=0;i<n;i++){const k=pick(SK);if(C.stats[k]<85){C.stats[k]=Math.min(99,C.stats[k]+1);g[k]=(g[k]||0)+1}}return SK.filter(k=>g[k]).map(k=>`+${g[k]} ${SN[k]}`)}
+function fightXP(n){const g={},P={...C.stats};for(let i=0;i<n;i++){const k=pick(SK);if(C.stats[k]<85){C.stats[k]=Math.min(99,C.stats[k]+1);g[k]=(g[k]||0)+1}}if(capFix(P))for(const k of SK)g[k]=Math.round(C.stats[k]-P[k]);return SK.filter(k=>g[k]>0).map(k=>`+${g[k]} ${SN[k]}`)}
 function legacy(){const p=C.pro;return Math.round(p.w*10+p.ko*5+p.belts.length*70+p.defenses*60+Math.max(0,p.rating-1500)/2+C.am.medals.length*15+(C.legacyB||0))}
 const legacyTitle=s=>s>=1400?'Hall of Famer':C.pro.belts.length?'World champion':s>=500?'Top contender':s>=200?'Solid pro':s>=80?'Journeyman':'Prospect';
 
@@ -2242,7 +2253,7 @@ const CS={on:null,t:0,dur:0,d:null,done:null};
 const csc=document.createElement('canvas');csc.width=480;csc.height=270;csc.id='cs';
 const csCap=document.createElement('div');csCap.id='csCap';
 const CSF=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=260;c.height=300;return c}),CSB=document.createElement('canvas');CSB.width=380;CSB.height=330;
-function playCS(kind,d,done){if(!SET.cuts){done&&done();return}CS.on=kind;CS.t=0;CS.d=d;CS.done=done;CS.dur={weigh:600,walk:330,win:420,press:520,retire:640}[kind];CS.hold=false;CS.a=0;CS.talkT=0;CS.cf=[];CS.fl=[];CS.flash=0;CS.shake=0;CS.raised=0;CS.rel=0;
+function playCS(kind,d,done){if(!SET.cuts){done&&done();return}CS.on=kind;CS.t=0;CS.d=d;CS.done=done;CS.dur={weigh:600,walk:330,win:420,press:520,retire:640,medal:470,locker:520,loss:420,montage:480,bday:420}[kind];CS.hold=false;CS.a=0;CS.talkT=0;CS.cf=[];CS.fl=[];CS.flash=0;CS.shake=0;CS.raised=0;CS.rel=0;
  if(kind==='walk')crowd(.3,.14);if(kind==='weigh'){for(let i=0;i<3;i++)noise(.06,5000,'highpass',.2,i*.12)}
  csc.style.display='block';csCap.style.display='block';csCap.innerHTML='';document.body.classList.add('cson');releaseTouch()}
 function endCS(){if(!CS.on)return;const f=CS.done;CS.on=null;CS.done=null;csc.style.display='none';csCap.style.display='none';document.body.classList.remove('cson');f&&f()}
@@ -2270,7 +2281,7 @@ function drawCS(){const g=csc.getContext('2d'),t=CS.t,d=CS.d;g.imageSmoothingEna
   if(d.belts&&d.belts.length){g.save();g.translate(241,212+wb);g.rotate(-.95);drawBelt(g,-30,34,0,d.belts[0],.8,0,0);g.restore();g.fillStyle='#120a10';g.fillRect(258,180+wb,12,7);g.fillStyle='#e8b52e';g.fillRect(259,181+wb,10,5);g.fillStyle='#fff3b0';g.fillRect(259,181+wb,10,1)}
   if(t<14){g.fillStyle=`rgba(0,0,0,${1-t/14})`;g.fillRect(0,0,480,270)}
   cap(`<b>${esc(d.n)}</b><span>${d.nick?`“${esc(d.nick)}” · `:''}${esc(d.rec)}${d.home?` · fighting out of ${esc(d.home)}`:''}</span><span class="dim">${esc(d.ven||'')}</span>`)}
- else if(CS.on==='win')drawWinCS(g,t,d,gym);else if(CS.on==='press')drawPressCS(g,t,d);else if(CS.on==='retire')drawRetireCS(g,t,d)}
+ else if(CS.on==='win')drawWinCS(g,t,d,gym);else if(CS.on==='press')drawPressCS(g,t,d);else if(CS.on==='retire')drawRetireCS(g,t,d);else if(CS.on==='medal')drawMedalCS(g,t,d);else if(CS.on==='locker')drawLockerCS(g,t,d);else if(CS.on==='loss')drawLossCS(g,t,d);else if(CS.on==='montage')drawMontageCS(g,t,d);else if(CS.on==='bday')drawBdayCS(g,t,d)}
 /* ---- winner scene: the ref holds both wrists, raises the winner's arm, then the winner celebrates ---- */
 const WREF={skin:'#c98b5e',hair:'short',hc:'#3a3a40',facial:'mustache',trunks:'#1c1c24',trim:'#1c1c24',gloves:'#c98b5e',stance:'orth'};
 const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3),easeB=x=>{if(x<=0)return 0;if(x>=1)return 1;const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
@@ -2281,6 +2292,127 @@ function figW(i,look,arms,s,o={}){const c=CSF[i],cg=sprCtx(c);cg.clearRect(0,0,2
  NOGLV=o.hands?look.skin:null;setView(cg,s,130,236);drawFrontFig(lk,P,o.coach||false,0);NOGLV=null;finishSprite(c,false);return c}
 /* screen point of a figure-unit point */
 const wsp=(fx,fy,F)=>({x:F.x+fx*F.s,y:F.y+fy*F.s}),wfp=(sx,sy,F)=>({x:(sx-F.x)/F.s,y:(sy-F.y)/F.s});
+
+/* ================= more cutscenes: medals, locker room, losses, training montage, birthdays ================= */
+const csF=(i,look,L,R,s,o={})=>figW(i,look,{L:armIK(-1,L.x,L.y),R:armIK(1,R.x,R.y)},s,o);
+const csPut=(g,c,X,Y)=>g.drawImage(c,Math.round(X)-130,Math.round(Y)-236);
+const ordN=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+const csOthers=n=>{const L=Object.values((C&&C.world&&C.world.f)||{}).filter(f=>f&&f.look);const out=[];for(let i=0;i<n;i++)out.push(L.length?{...L[(i*7+C.week)%L.length].look,stance:'orth'}:{...SAL_LOOK,hc:'#2a2220',facial:'none'});return out};
+const csR=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function csConfetti(n,x0,x1,y){for(let k=0;k<n;k++)CS.cf.push({x:mr(x0,x1),y:y+mr(-10,10),vx:mr(-2.2,2.2),vy:mr(-6,-2),g:.08,c:pick(['#ffc83d','#ff3d5a','#3d8bff','#ffffff','#35e08b','#ff9bd2']),w:mri(2,3)})}
+function csConfettiDraw(g){for(const p of CS.cf){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.99;g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),p.w,p.w>2?1:2)}CS.cf=CS.cf.filter(p=>p.y<300)}
+function csFlashes(g,t,n,y0=20,y1=120){for(let k=0;k<n;k++){if(Math.random()<.04){const x=mri(0,480),y=mri(y0,y1);g.fillStyle='rgba(255,255,255,.95)';g.fillRect(x-4,y,9,1);g.fillRect(x,y-4,1,9);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x-2,y-2,5,5)}}}
+/* a locker room: steel lockers, a bench, a buzzing light */
+function csLocker(g,t,dim){const bg=g.createLinearGradient(0,0,0,210);bg.addColorStop(0,'#1f2833');bg.addColorStop(1,'#2e3946');g.fillStyle=bg;g.fillRect(-40,-40,560,260);
+ for(let i=0;i<13;i++){const x=-24+i*40;csR(g,x,34,38,160,'#4d6274');csR(g,x,34,38,2,'#6d8597');csR(g,x+36,34,2,160,'#33434f');for(let v=0;v<4;v++)csR(g,x+8,44+v*4,22,1,'#2c3944');csR(g,x+30,110,3,12,'#c9d3dc');csR(g,x+15,60,8,5,'#d9d4b8');ptext(String(i+1),x+16,61,'#4d4a3a',1)}
+ csR(g,-40,194,560,80,'#383b44');for(let k=0;k<12;k++)csR(g,-40+k*48,194,1,80,'#30323a');csR(g,-40,194,560,2,'#262830');
+ csR(g,30,214,420,9,'#8a5a35');csR(g,30,214,420,2,'#a8734a');for(const lx of[60,240,420])csR(g,lx,223,6,26,'#5a3a22');
+ const on=dim||(Math.floor(t/7)%23!==0);csR(g,150,6,180,6,on?'#eaf6ff':'#9aa6b0');if(on){const gl=g.createRadialGradient(240,10,4,240,10,200);gl.addColorStop(0,'rgba(220,240,255,.28)');gl.addColorStop(1,'rgba(220,240,255,0)');g.fillStyle=gl;g.fillRect(-40,-40,560,320)}
+ if(dim){g.fillStyle='rgba(4,6,18,.42)';g.fillRect(-40,-40,560,340)}}
+/* hand wraps over bare fists */
+function csWrap(g,X,Y,s,hx,hy,k){if(k<=0)return;const px=X+hx/1.15*s,py=Y+hy*s,w=Math.round(9*s+2),h=Math.round(lerp(2,9,k)*s+1);csR(g,px-w/2,py-h/2,w,h,'#f1f1f4');csR(g,px-w/2,py-h/2+h-1,w,1,'#c9cad2')}
+
+/* 1. amateur medal ceremony */
+function drawMedalCS(g,t,d){const z=1+.06*ease(Math.min(1,t/470));g.setTransform(z,0,0,z,240-240*z,150-150*z);setView(g,1,0,0);
+ const bg=g.createLinearGradient(0,0,0,200);bg.addColorStop(0,'#1d2c55');bg.addColorStop(1,'#2a3f6a');g.fillStyle=bg;g.fillRect(-40,-40,560,260);
+ const P=csPeople();for(let r=0;r<3;r++){csR(g,-40,52+r*24,560,24,r%2?'#2b3560':'#25305a');for(let k=0;k<18;k++){const it=P[(k*5+r*7)%P.length],c=(t>200&&(k+r)%3===0&&Math.floor((t+it.ph)/10)%2===0)?it.c2:it.c,h=22+r*4,w=c.width*h/c.height;g.globalAlpha=.55+r*.12;g.drawImage(c,k*30+(r%2)*15-12,40+r*24,w,h);g.globalAlpha=1}}
+ const bn=(d.tour||'TOURNAMENT').toUpperCase(),bw=ptw(bn,2)+28;csR(g,240-bw/2,8,bw,22,'#c8202e');csR(g,240-bw/2,28,bw,2,'#7a1018');ptext(bn,240-ptw(bn,2)/2,13,'#ffffff',2);
+ csR(g,-40,200,560,80,'#c89b62');for(let k=0;k<14;k++)csR(g,-40+k*42,200,1,80,'#b5874f');csR(g,-40,200,560,2,'#a8794a');
+ const blocks=[[192,288,176,'1','#f6c23e'],[108,192,190,'2','#cfd6e0'],[288,372,202,'3','#c47b3a']];
+ for(const[x0,x1,top,n,c]of blocks){csR(g,x0,top,x1-x0,240-top,'#f4f1ea');csR(g,x0,top,x1-x0,3,c);csR(g,x0+(x1-x0)-4,top,4,240-top,'#d6d1c6');ptext(n,(x0+x1)/2-ptw(n,3)/2,top+12,c,3)}
+ const spot={gold:0,silver:1,bronze:2}[d.type]??0,others=csOthers(2),s=.58,got=[110,150,190];
+ const who=[0,1,2].map(i=>i===spot?{look:d.look,me:1}:{look:others[i<spot?i:i-1]});
+ const order=[2,1,0];// bronze, silver, gold medals go on in that order
+ const mcol=['#f6c23e','#cfd6e0','#c47b3a'];
+ if(t===got[2]+30&&spot===0){csConfetti(90,180,300,60);fanfare&&fanfare()}
+ for(let i=0;i<3;i++){const[x0,x1,top]=blocks[i],X=(x0+x1)/2,Y=top+1,me=who[i].me,mt=got[order.indexOf(i)];
+  const cheer=me&&t>mt+40,wave=Math.sin(t*.18);let L={x:-30,y:-72},R={x:30,y:-72};if(cheer){if(spot===0){L={x:-38,y:-182+wave*4};R={x:38,y:-182-wave*4}}else{R={x:34,y:-176+wave*6}}}else if(!me&&t>mt+30){R={x:30,y:-96}}
+  csPut(g,csF(0,who[i].look,L,R,s,{hands:1,face:me&&t>mt?'grin':undefined}),X,Y);
+  if(t>=mt){const k=ease(Math.min(1,(t-mt)/14)),nx=X,ny=Y-150*s,my=lerp(ny-20,Y-118*s,k);g.strokeStyle=i===0?'#c8202e':i===1?'#2a62d4':'#2a8a4a';g.lineWidth=1.5;g.beginPath();g.moveTo(nx-5,ny);g.lineTo(nx,my);g.lineTo(nx+5,ny);g.stroke();
+   g.lineWidth=2.5;g.beginPath();g.moveTo(nx-6,ny);g.lineTo(nx,my);g.lineTo(nx+6,ny);g.stroke();g.fillStyle='#000';g.beginPath();g.arc(nx,my+5,7,0,Math.PI*2);g.fill();g.fillStyle=mcol[i];g.beginPath();g.arc(nx,my+5,6,0,Math.PI*2);g.fill();csR(g,nx-3,my+1,3,3,'rgba(255,255,255,.85)');if(t%40<6&&t>mt){csR(g,nx+4,my-2,1,5,'#fff');csR(g,nx+2,my,5,1,'#fff')}if(t===mt){snd(1046,.12,'triangle',.06);snd(1568,.16,'triangle',.04,0,.06);CS.flash=.35}}}
+ csFlashes(g,t,t>110?3:1,30,120);csConfettiDraw(g);
+ if(CS.flash>0){g.fillStyle=`rgba(255,255,255,${CS.flash})`;g.fillRect(-40,-40,560,340);CS.flash=Math.max(0,CS.flash-.04)}
+ cap(`<b>${esc(d.tour||'')}</b><span class="gold">${d.type==='gold'?'GOLD MEDAL · CHAMPION':d.type==='silver'?'SILVER MEDAL':'BRONZE MEDAL'}</span><span class="dim">${t>240?esc(d.line||''):''}</span>`)}
+
+/* 2. locker room before a big fight: Sal wraps your hands, holds the mitts, says his piece */
+function drawLockerCS(g,t,d){const A=170,B=330,ph=t<A?0:t<B?1:2,z=1+.05*ease(Math.min(1,t/520));g.setTransform(z,0,0,z,240-240*z,150-150*z);setView(g,1,0,0);
+ csLocker(g,t,false);const s=.66,SX=212,PX=278,Y=250;
+ // Sal
+ let sL={x:-28,y:-74},sR={x:28,y:-74};if(ph===0){const w=Math.sin(t*.35);sR={x:50+w*5,y:-104+Math.cos(t*.35)*4};sL={x:30+w*3,y:-96}}else if(ph===1){const pop=(t-A)%26<5;sR={x:46,y:-150+(pop?3:0)};sL={x:30,y:-140}}else{sR={x:62,y:-122};sL={x:-26,y:-80}}
+ csPut(g,csF(1,SAL_LOOK,sL,sR,s,{coach:true,hands:1}),SX,Y);
+ // you
+ let L={x:-20,y:-100},R={x:20,y:-100},hands=1;if(ph>=1)hands=0;
+ if(ph===1){const k=(t-A)%26,left=Math.floor((t-A)/26)%2===0,ext=k<6?k/6:k<10?1:Math.max(0,1-(k-10)/8);if(left)L={x:lerp(-26,-58,ext),y:lerp(-96,-138,ext)};else R={x:lerp(26,-30,ext),y:lerp(-96,-140,ext)};if(left){R={x:26,y:-98}}else{L={x:-26,y:-98}}if(k===6)snd(140,.06,'square',.08)}
+ else if(ph===2){L={x:-26,y:-96};R={x:26,y:-96}}
+ csPut(g,csF(0,d.look,L,R,s,{hands}),PX,Y);
+ if(ph===0){const k=Math.min(1,t/A*1.3);csWrap(g,PX,Y,s,L.x,L.y,k);csWrap(g,PX,Y,s,R.x,R.y,Math.max(0,k*1.2-.2))}
+ const line=ph===0?'Easy now. Wraps gotta be tight but not too tight. Breathe.':ph===1?'Snap, snap! Like we drilled it. Feet under ya.':(d.line||'');
+ cap(`<b>Coach Sal</b><span>“${esc(line)}”</span><span class="dim">${esc(d.sub||'')}</span>`)}
+
+/* 3. after a loss: a towel, a quiet room, Sal */
+function drawLossCS(g,t,d){const z=1+.04*ease(Math.min(1,t/420));g.setTransform(z,0,0,z,240-240*z,150-150*z);setView(g,1,0,0);
+ csLocker(g,t,true);const s=.66,Y=250,PX=282,SX=lerp(80,214,ease(Math.min(1,t/110))),bob=t<110?Math.abs(Math.sin(t*.22))*2:0;
+ csPut(g,csF(1,SAL_LOOK,t>130?{x:-26,y:-78}:{x:-28,y:-74},t>130?{x:62,y:-122}:{x:28,y:-74},s,{coach:true,hands:1}),SX,Y-bob);
+ const br=Math.sin(t*.06)*1;csPut(g,csF(0,d.look,{x:-30,y:-72+br},{x:30,y:-72+br},s,{hands:1,hy:4}),PX,Y);
+ csWrap(g,PX,Y,s,-30,-72,1);csWrap(g,PX,Y,s,30,-72,1);
+ // towel over the head and shoulders
+ const hx=PX,hy=Y-184*s+6;g.fillStyle='#ecebf1';g.beginPath();g.ellipse(hx,hy+2,12,9,0,Math.PI,0);g.fill();csR(g,hx-12,hy+1,24,3,'#ecebf1');for(const sd of[-1,1]){g.beginPath();g.moveTo(hx+sd*12,hy);g.lineTo(hx+sd*7,hy+4);g.lineTo(hx+sd*12,hy+30);g.lineTo(hx+sd*19,hy+28);g.closePath();g.fill()}csR(g,hx-12,hy-4,24,2,'#f9f9fc');csR(g,hx-17,hy+18,5,2,'#3d6fd0');csR(g,hx+12,hy+18,5,2,'#3d6fd0');csR(g,hx-10,hy+3,20,1,'#c9c8d2');
+ const l1=d.ko?'How\'s the head? Look at me. Follow my finger. Good.':'Hey. Hey. Look at me, kid.',l2=d.line||'Every great fighter\'s been right where you are. We go back to work Monday.';
+ cap(`<b>Coach Sal</b><span>“${esc(t<170?l1:l2)}”</span><span class="dim">${esc(d.sub||'')}</span>`)}
+
+/* 4. training montage when your overall hits a new milestone */
+function drawMontageCS(g,t,d){const V=t<160?0:t<320?1:2,k=V===0?t:V===1?t-160:t-320;g.setTransform(1,0,0,1,0,0);setView(g,1,0,0);
+ if(V===0){// dawn run through the city
+  const sky=g.createLinearGradient(0,0,0,200);sky.addColorStop(0,'#3b2a6a');sky.addColorStop(.6,'#ff8a5a');sky.addColorStop(1,'#ffc27a');g.fillStyle=sky;g.fillRect(0,0,480,200);
+  g.fillStyle='#ffe2a0';g.beginPath();g.arc(240,176,34,0,Math.PI*2);g.fill();
+  for(const[sp,col,hh]of[[.25,'#5a3a6a',90],[.6,'#3a2440',120]])for(let i=0;i<14;i++){const w=36+(i*17)%30,x=((i*58-t*sp)%(14*58)+14*58)%(14*58)-60,h=hh-((i*29)%50);csR(g,x,200-h,w,h,col);if(sp>.5)for(let wy=200-h+8;wy<196;wy+=10)for(let wx=x+5;wx<x+w-6;wx+=9)if((wx*7+wy*3)%5===0)csR(g,wx,wy,3,4,'#ffcf7a')}
+  csR(g,0,200,480,70,'#2a2230');for(let i=0;i<8;i++){const x=((i*80-t*3)%640+640)%640-80;csR(g,x,232,36,3,'#c9b68a')}
+  const c=figB({...d.look,run:1},t*.42,.62);g.drawImage(c,240-190,262-320+Math.round(Math.abs(Math.sin(t*.42))*3))}
+ else if(V===1){// heavy bag in a dark gym
+  g.fillStyle='#14121c';g.fillRect(0,0,480,270);const sl=g.createRadialGradient(240,140,10,240,140,190);sl.addColorStop(0,'rgba(255,230,190,.32)');sl.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=sl;g.fillRect(0,0,480,270);
+  csR(g,0,236,480,34,'#2a2430');const hit=Math.floor(k/14)%2,ph=k%14,sw=Math.sin(k*.2)*.06+(ph<4?-.08:0);
+  g.save();g.translate(196,30);g.rotate(sw);csR(g,-1,0,2,46,'#888');csR(g,-17,46,34,110,'#7a2a24');csR(g,-17,46,6,110,'#94362e');csR(g,-17,64,34,3,'#3a1410');csR(g,-17,136,34,3,'#3a1410');g.restore();
+  const ext=ph<5?ph/5:Math.max(0,1-(ph-5)/7);let L={x:-26,y:-98},R={x:26,y:-98};if(hit)L={x:lerp(-26,-64,ext),y:lerp(-98,-128,ext)};else R={x:lerp(26,-40,ext),y:lerp(-98,-126,ext)};
+  if(ph===5){snd(110,.07,'square',.08);noise(.04,700,'lowpass',.12)}
+  csPut(g,csF(0,d.look,L,R,.7,{}),262,252);for(let i=0;i<3;i++){const sy=(k*2+i*40)%60;csR(g,250+i*14,96+sy,1,2,'rgba(170,210,255,.7)')}}
+ else{// sunrise on a rooftop, arms up
+  const sky=g.createLinearGradient(0,0,0,220);sky.addColorStop(0,'#ff9a5a');sky.addColorStop(.7,'#ffd08a');sky.addColorStop(1,'#fff0c0');g.fillStyle=sky;g.fillRect(0,0,480,270);
+  g.fillStyle='rgba(255,255,230,.9)';g.beginPath();g.arc(240,150,46,0,Math.PI*2);g.fill();
+  for(let i=0;i<16;i++){const w=30+(i*13)%26,h=40+(i*31)%60;csR(g,i*32-10,214-h,w,h,'rgba(120,70,90,.6)')}
+  csR(g,0,214,480,56,'#3a2a3a');csR(g,0,214,480,3,'#5a4050');
+  const u=ease(Math.min(1,k/30)),wv=Math.sin(t*.16)*3;csPut(g,csF(0,d.look,{x:lerp(-26,-40,u),y:lerp(-98,-184,u)+wv},{x:lerp(26,40,u),y:lerp(-98,-184,u)-wv},.74,{face:'grin'}),240,248);
+  if(k>40){setView(g,1,0,0);const a=Math.min(1,(k-40)/20),txt='OVR '+d.ovr,w=ptw(txt,6);g.globalAlpha=a;ptext(txt,240-w/2+2,26+2,'#3a1a10',6);ptext(txt,240-w/2,26,'#ffd23d',6);g.globalAlpha=1;if(k===41){SFX.levelUp&&SFX.levelUp();CS.flash=.5}}}
+ const fade=Math.min(1,Math.min(k,(V===2?160:160)-k)/12);if(fade<1){g.fillStyle=`rgba(0,0,0,${1-Math.max(0,fade)})`;g.fillRect(0,0,480,270)}
+ if(CS.flash>0){g.fillStyle=`rgba(255,255,255,${CS.flash})`;g.fillRect(0,0,480,270);CS.flash=Math.max(0,CS.flash-.04)}
+ cap(`<b>${['Five a.m.','Every day','The work pays off'][V]}</b><span>${V<2?esc(['Roadwork before the sun is up.','Round after round on the heavy bag.'][V]):`Overall ${d.ovr}${d.cap&&d.ovr>=d.cap?' · that\'s your ceiling for now':''}`}</span>`)}
+
+/* 5. birthday at the gym */
+function drawBdayCS(g,t,d){const BLOW=200,z=1+.05*ease(Math.min(1,t/420));g.setTransform(z,0,0,z,240-240*z,150-150*z);setView(g,1,0,0);
+ csR(g,-40,-40,560,250,'#7a3b2e');for(let r=0;r<16;r++)for(let c=0;c<20;c++)csR(g,c*28+(r%2)*14-40,r*14-40,27,1,'#5e2b21'),csR(g,c*28+(r%2)*14-40,r*14-40,1,14,'#5e2b21');
+ const bn='HAPPY BIRTHDAY',bw=ptw(bn,2)+30;csR(g,240-bw/2,14,bw,20,'#2a62d4');for(let i=0;i<9;i++){g.fillStyle=['#ffc83d','#ff3d5a','#35e08b'][i%3];g.beginPath();g.moveTo(240-bw/2+i*bw/9,34);g.lineTo(240-bw/2+i*bw/9+bw/18,44);g.lineTo(240-bw/2+(i+1)*bw/9,34);g.fill()}ptext(bn,240-ptw(bn,2)/2,19,'#ffffff',2);
+ csR(g,-40,206,560,70,'#6b4a2e');for(let k=0;k<14;k++)csR(g,-40+k*42,206,1,70,'#5a3c24');
+ const s=.6,Y=244,ppl=[[150,SAL_LOOK,1],[240,d.look,0],...csOthers(2).map((l,i)=>[[330,72][i],l,0])],hats=['#ff3d5a','#ffc83d','#35e08b','#3d8bff'];
+ ppl.forEach(([X,look,coach],i)=>{const cheer=t>BLOW+10,w=Math.sin(t*.2+i);let L={x:-30,y:-72},R={x:30,y:-72};if(cheer&&i!==0){L={x:-36,y:-176+w*5};R={x:36,y:-176-w*5}}else if(cheer&&i===0){R={x:32,y:-140+w*4}}
+  csPut(g,csF(0,look,L,R,s,{hands:1,coach:!!coach,face:cheer?'grin':undefined}),X,Y);const hx=X,hy=Y-196*s;g.fillStyle=hats[i%4];g.beginPath();g.moveTo(hx-7,hy+4);g.lineTo(hx,hy-14);g.lineTo(hx+7,hy+4);g.fill();csR(g,hx-1,hy-16,3,3,'#fff')});
+ setView(g,1,0,0);csR(g,176,212,128,7,'#efeae0');csR(g,182,219,116,34,'#d9d4c8');csR(g,182,219,116,3,'#c8c2b4');
+ csR(g,212,192,56,20,'#f5c6d6');csR(g,212,192,56,3,'#fff3f8');csR(g,220,180,40,13,'#ffffff');csR(g,220,180,40,2,'#ffd6e4');for(let i=0;i<5;i++)csR(g,214+i*11,197,5,2,'#ff8ab0');
+ const num=String(d.age);ptext(num,240-ptw(num,1)/2,202,'#c8202e',1);
+ for(let i=0;i<4;i++){const cx=225+i*9;csR(g,cx,171,2,9,['#3d8bff','#ffc83d','#35e08b','#ff3d5a'][i]);if(t<BLOW){const f=Math.sin(t*.5+i)>0;csR(g,cx,f?166:167,2,f?5:4,'#ffb23d');csR(g,cx,f?168:169,1,2,'#fff6c0')}else if(t<BLOW+90){const k=t-BLOW;g.fillStyle=`rgba(200,200,210,${.6*(1-k/90)})`;g.fillRect(cx+Math.round(Math.sin(k*.15+i)*3),168-k*.4,2,2)}}
+ if(t===BLOW){csConfetti(110,120,360,110);noise(.25,2600,'highpass',.12);snd(523,.12,'square',.05);snd(659,.12,'square',.05,0,.1);snd(784,.2,'square',.05,0,.2)}
+ csConfettiDraw(g);
+ cap(`<b>Happy ${ordN(d.age)} birthday, kid!</b><span>${t<BLOW?'Make a wish.':d.cap?`Your overall cap rises to ${d.cap}.`:'Another year older. Another year wiser.'}</span>`)}
+
+/* which scene, if any, plays before the post-fight screen */
+function postCS(o,r,f,headline,go){try{if(!SET.cuts||!C)return go();const look=myLook();
+ if(o.kind==='am'&&headline&&/champion|medal/i.test(headline)){const type=/champion!$/i.test(headline)?'gold':/silver/i.test(headline)?'silver':'bronze';
+  return playCS('medal',{look,type,tour:headline.replace(/ champion!$/,'').replace(/^(Gold|Silver|Bronze) medal at the /,''),line:type==='gold'?'Sal: "That\'s my fighter!"':'Sal: "A medal is a medal, kid. Next time it\'s gold."'},go)}
+ if(!r.win&&!r.draw){const ko=/KO/.test(r.method||'');const lines=['Every great fighter\'s been right where you are. We go back to work Monday.','You got caught. It happens. What matters is what you do next.','We learn from this one. Then we never lose like that again.','Nobody remembers who won the first fight. They remember the rematch.'];
+  return playCS('loss',{look,ko,line:pick(lines),sub:`Lost to ${f.name}${r.method?` · ${r.method}${r.round&&ko?' R'+r.round:''}`:''}`},go)}}catch(e){}go()}
+function lockerData(o,f){const first=C.pro&&C.pro.w+C.pro.l+(C.pro.d||0)===0,title=!!(o.title||o.kind==='title'||o.kind==='defense'),main=(o.bill||0)>=3,re=!!o.rematch;
+ if(!(first||title||main||re))return null;
+ const line=title?pick(['This is what we worked for. Every four a.m. run. Every round. Go take it.','Belts don\'t get handed out, kid. Ya go in there and ya take it.']):re?`${f.name} beat ya once. He ain't beatin' ya twice. Not tonight.`:first?'First one as a pro. Don\'t think. Just do what we drilled. I\'m right there in your corner.':pick(['Main event, kid. Your name on top of the poster. Go earn it.','Big crowd out there. Forget \'em. It\'s just you and him.']);
+ return{look:myLook(),line,sub:title?'Title fight':re?'Rematch':first?'Pro debut':'Main event'}}
+
 /* ---- press conference: you sign with a promoter out of the amateurs ---- */
 const PCOL={thunder:['#1f2a5c','#f6c23e'],apex:['#5c1f2a','#ffffff'],golden:['#3a2a08','#f6c23e'],diamond:['#101820','#7fe0ff']};
 function pressData(p){const ab=p.n.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).join('').slice(0,3);
@@ -2514,7 +2646,8 @@ function winData(){const r=FT.res,me=r.win,w=r.draw?F1:me?F1:F2,l=w===F1?F2:F1,o
  return{bl:title?(o.belts||[]).slice():[],win:w.d.look,lose:l.d.look,n:w.d.name,how,draw:r.draw,belt:title&&!r.draw,keep:o.kind==='defense'?me:!me,confetti:!r.draw&&(title||/KO/.test(r.method)||me),am:o.kind==='am',me}}
 function preFight(o,f,go2){const mine=C&&G.fctx==='career',me=G.me||{},look=(mine?myLook():me.look)||C.look,lim=mine?limitOf(C.div):limitOf(f.div??0),ven=(o.venue&&o.venue.n)||'',hg=o.kind==='am';
  const L1=hg?{...look,hg:'#c8202e'}:look,L2=hg?{...f.look,stance:stanceOf(f),hg:'#2a62d4'}:{...f.look,stance:stanceOf(f)};
- const walk=()=>{G.walkNext={old:mine&&age()>=35,belts:mine&&C.phase==='pro'?beltsOf(C.world.divs[C.div],'YOU'):[],n:me.name||C.name,nick:mine?C.nick:'',rec:mine?(C.phase==='am'?`${C.am.w}-${C.am.l} amateur`:recStr(C.pro)):me.rec||'',home:mine?C.home:'',ven};go2()};
+ const walk0=()=>{G.walkNext={old:mine&&age()>=35,belts:mine&&C.phase==='pro'?beltsOf(C.world.divs[C.div],'YOU'):[],n:me.name||C.name,nick:mine?C.nick:'',rec:mine?(C.phase==='am'?`${C.am.w}-${C.am.l} amateur`:recStr(C.pro)):me.rec||'',home:mine?C.home:'',ven};go2()};
+ const walk=()=>{const ld=mine&&C.phase==='pro'&&o.kind!=='am'?lockerData(o,f):null;if(ld)playCS('locker',ld,walk0);else walk0()};
  if(mine){const wa=C.weight,wb=lim===Infinity?Math.round(mr(205,245)*10)/10:Math.round((lim-mr(.2,1.4))*10)/10;
   G.talk=null;playCS('weigh',{a:{look:{...look},n:C.name,w:wa,over:wa>lim},b:{look:{...f.look,stance:stanceOf(f)},n:f.name,w:wb,over:false},lim,ven,canTalk:o.kind!=='am',am:o.kind==='am'},walk)}else walk()}
 /* decision: read the cards one by one */
@@ -3248,7 +3381,7 @@ const fMul=()=>1.6+Math.min(10,(C.fans||0)/4000),mMul=()=>C.phase==='am'?1:1+Mat
 function fxTxt(e){const o=[];if(e.g)o.push('Gamble');const fa=Math.round((e.f||0)*fMul()+(C.fans||0)*(e.fp||0));if(fa)o.push(`${fa>0?'+':'−'}${fansTxt(Math.abs(fa))} fans`);if(e.m){const m=Math.round(e.m*(e.m>0?mMul():1));o.push(`${m>0?'+':'−'}${money(Math.abs(m))}`)}
  if(e.t)o.push(`${e.t>0?'+':'−'}${Math.abs(e.t)} fatigue`);if(e.d>0)o.push(e.d>=4?'uses the week':`uses ${e.d} day${e.d>1?'s':''}`);if(e.d<0)o.push('+1 training day');if(e.s)o.push(Object.entries(e.s).map(([k,v])=>`+${v} ${SN[k]}`).join(', '));if(e.i)o.push('injury risk');if(e.w)o.push(`${e.w>0?'+':'−'}${Math.abs(e.w)} lb`);if(e.call)o.push('may start a rivalry');return o.join(' · ')||'No effect'}
 function fxApply(e,lines){const fa=Math.round((e.f||0)*fMul()+(C.fans||0)*(e.fp||0));if(fa)C.fans=Math.max(0,(C.fans||0)+fa);if(e.m)C.money+=Math.round(e.m*(e.m>0?mMul():1));if(e.t)C.fat=clamp(C.fat+e.t,0,100);
- if(e.d)C.ts=clamp((C.ts||0)+e.d,0,MAXS);if(e.s)for(const[k,v]of Object.entries(e.s))C.stats[k]=Math.min(99,Math.round((C.stats[k]+v)*10)/10);if(e.w)C.weight=Math.round((C.weight+e.w)*10)/10;if(e.set)C[e.set]=1;
+ if(e.d)C.ts=clamp((C.ts||0)+e.d,0,MAXS);if(e.s){const P={...C.stats};for(const[k,v]of Object.entries(e.s))C.stats[k]=Math.min(99,Math.round((C.stats[k]+v)*10)/10);capFix(P)}if(e.w)C.weight=Math.round((C.weight+e.w)*10)/10;if(e.set)C[e.set]=1;
  if(e.i&&Math.random()<e.i*(1-staffV('physio'))){const j=injure();if(j)lines.push(`Ouch: ${j.n.toLowerCase()}, out ${j.wk} weeks.`)}
  if(e.call&&C.phase==='pro'&&!C.booked&&C.scen.rid&&!C.inbox.some(m=>m.o)){const f=getF(C.scen.rid);if(f){const o=mkOffer(f,f.rating>C.pro.rating+15?'step':'even',{grudge:true});C.rival=f.id;mail({type:'fight',o,t:`${f.name} wants the fight`,d:'After all the back and forth, he wants to settle it in the ring. A grudge match draws more fans.'})}}
  if(e.o)lines.unshift(e.o)}
@@ -3803,7 +3936,7 @@ function itemCard(x){const it=gItem(x.id),nx=it.up?gItem(it.up):null,cost=nx?Mat
 /* ----- profile: stats, condition, team ----- */
 SCR.profile=()=>{const g=gymOf(C.gym),lim=limitOf(C.div),over=C.weight-lim,pr=C.pro.promo,r=myRank(),champ=C.phase==='pro'&&isChamp(C.world.divs[C.div],'YOU');
  return`${msgHtml()}<div class="head"><div class="who">${av(myLook(),C.name)}<div><h1 class="h1" style="margin:0">${esc(C.name)}${C.nick?` <span class="gold" style="font-size:.6em">“${esc(C.nick)}”</span>`:''}</h1><p class="muted" style="margin:0">${esc(DIVS[C.div].n)} · ${STN[C.look.stance||'orth']} ${styleOf(C.style).n.toLowerCase()} · Age ${age()}${C.home?' · '+esc(C.home):''}</p></div></div><button class="btn" data-a="go" data-v="hub">Back</button></div>
- <div class="hub"><div class="col"><div class="pnl"><div class="row sp"><h3 class="h3" style="margin:0">Attributes</h3><span class="tag">OVR ${ovrStats(C.stats)}</span></div>${statBars(C.stats)}<p class="note">${ftin(C.height)} tall · ${C.reach}″ reach</p></div></div>
+ <div class="hub"><div class="col"><div class="pnl"><div class="row sp"><h3 class="h3" style="margin:0">Attributes</h3><span class="tag">OVR ${ovrStats(C.stats)} · cap ${ovrCap()}</span></div>${statBars(C.stats)}<p class="note">${ftin(C.height)} tall · ${C.reach}″ reach · Your cap is set by ${capWhy()}. It rises with age (up to 28) and with fights.</p></div></div>
  <div class="col"><div class="pnl"><h3 class="h3">Condition</h3><div class="st"><span>Fatigue</span><div class="bar"><i style="width:${C.fat}%;background:${C.fat>60?'#ff6b6b':C.fat>30?'#ffb03f':'#53d18a'}"></i></div><b>${Math.round(C.fat)}</b></div>
   ${C.inj?`<p class="neg" style="margin:.4em 0 0"><b>Injured:</b> ${esc(injTxt())}</p>`:''}<p class="note" style="margin:.3em 0 0">Training this week: ${C.ts||0}/${MAXS} sessions · injury risk ${Math.round(injRisk()*100)}% next session</p><p style="margin:.4em 0 .1em"><b>${C.weight.toFixed(1)} lb</b> <span class="muted">· limit ${lbTxt(C.div)}</span></p><p class="note" style="margin:0 0 .4em">${lim===Infinity?'No limit at heavyweight.':over>0?`<span class="neg">${over.toFixed(1)} lb over. Cut before your next fight.</span>`:`On weight, ${(-over).toFixed(1)} lb to spare.`}</p>
   <div class="row"><button class="btn sm" data-a="weight" data-v="-3" ${C.weight-3<95||C.fat>90?'disabled':''}>Cut 3 lb</button><button class="btn sm" data-a="weight" data-v="3" ${C.weight+3>320?'disabled':''}>Gain 3 lb</button><button class="btn sm" data-a="go" data-v="division">Change division</button></div></div>
@@ -3848,7 +3981,7 @@ SCR.prefight=()=>{const o=G.offer,f=o.f||getF(o.id),me=G.me,os=oppStats(f),ms=me
 
 /* ----- training, gym, division ----- */
 SCR.train=()=>{const g=gymOf(C.gym),afford=C.money>=g.fee;
- return`${msgHtml()}<div class="head"><div><h1 class="h1">Train</h1><p class="muted">Session ${C.ts||0}/${MAXS} this week · injury risk ${Math.round(injRisk()*100)}% · ${g.n} · ${money(g.fee)}/session · you have <span class="${C.money<0?'neg':''}">${money(C.money)}</span> · fatigue ${Math.round(C.fat)}</p></div><div class="row" style="gap:.4em;flex-wrap:nowrap"><button class="btn sm" data-a="tutStart" data-v="train">Lesson with Sal</button><button class="btn" data-a="go" data-v="hub">Back</button></div></div>
+ return`${msgHtml()}<div class="head"><div><h1 class="h1">Train</h1><p class="muted">Session ${C.ts||0}/${MAXS} this week · injury risk ${Math.round(injRisk()*100)}% · <b class="${ovrStats(C.stats)>=ovrCap()?'gold':''}">${capLine()}</b> · ${g.n} · ${money(g.fee)}/session · you have <span class="${C.money<0?'neg':''}">${money(C.money)}</span> · fatigue ${Math.round(C.fat)}</p></div><div class="row" style="gap:.4em;flex-wrap:nowrap"><button class="btn sm" data-a="tutStart" data-v="train">Lesson with Sal</button><button class="btn" data-a="go" data-v="hub">Back</button></div></div>
  ${C.inj?`<div class="toast bad">Injured: ${esc(injTxt())}. No training until it heals. Rest or skip ahead.</div>`:''}${!afford?`<div class="toast bad">You can't cover the gym fee, so you'll train on your own for free at about half the gains.</div>`:C.fat>50?`<div class="toast bad">You're tired (fatigue ${Math.round(C.fat)}). Gains are smaller. Consider resting.</div>`:''}
  <div class="g4">${SK.map(k=>`<div class="pnl"><div class="row sp"><h3 class="h3" style="margin:0">${SN[k]}</h3><span>${g.focus===k?'<span class="tag gold">Coach +30%</span> ':''}${trainBoost(k)>0?`<span class="tag green">Gym +${Math.round(trainBoost(k)*100)}%</span>`:''}</span></div>
   <div class="big" style="margin:.2em 0">${Math.round(C.stats[k])}</div><div class="bar"><i style="width:${C.stats[k]}%"></i></div><p class="note" style="min-height:2.6em">${SDESC[k]}</p>
@@ -4074,7 +4207,7 @@ const A={ tutStart(v){startTutorial(v||'home')}, tutSkip(){SET.tutAsked=1;saveSe
  pullOut(){if(!C.booked||fightNight())return;const o=C.booked.o,f=o.f||getF(o.id),lost=Math.round((C.fans||0)*.08);C.fans=Math.max(0,(C.fans||0)-lost);
   if(o.kind==='am'){C.am.active=false;C.am.t++}C.booked=null;news(`You pull out of the fight with ${f.name}.`);if(C.phase==='pro')genOffers();saveC();G.msg={t:`You pulled out. ${lost?'−'+fansTxt(lost)+' fans.':''}`,bad:1};render()},
  skip(v){if(C.scen){render();return}if(fightNight()){G.msg={t:"It's fight night. Go fight.",bad:1};return render()}const n=v==='fight'?C.booked.week-C.week:+v,m0=C.money,w0=C.week,stop=advance(n,{stopOnMail:true}),d=C.money-m0,w=C.week-w0;stop==='mail'?SFX.ring():fightNight()?SFX.booked():SFX.week();if(d>0)setTimeout(()=>SFX.cash(),260);
-  G.msg={t:`${w} week${w===1?'':'s'} pass${w===1?'es':''}.${d>0?` +${money(d)} from sponsors.`:''}${stop==='mail'?' Your phone is ringing.':''}${fightNight()?' Fight night!':''}`};if(fightNight())G.gpanel='fight';else if(!SET.noScen)pickScen();goalsCheck();render()},
+  G.msg={t:`${w} week${w===1?'':'s'} pass${w===1?'es':''}.${d>0?` +${money(d)} from sponsors.`:''}${stop==='mail'?' Your phone is ringing.':''}${fightNight()?' Fight night!':''}`};if(fightNight())G.gpanel='fight';else if(!SET.noScen)pickScen();goalsCheck();render();if(C.bdayCS){const a=C.bdayCS;C.bdayCS=0;saveC();playCS('bday',{look:myLook(),age:a,cap:a<=28?ovrCap():0})}},
  mailYes(u){G.pthread=null;const m=(C.inbox||[]).find(x=>x.u===+u);if(!m)return;
   if(m.type==='sponsor'){if((C.spons||[]).length>=3){G.msg={t:'You already have 3 sponsors.',bad:1};return render()}C.spons.push({...m.sp});SFX.coin();news(`You sign with ${m.sp.n}.`);sPost(m.sp.n,handleOf(m.sp.n),`Welcome to the team, ${C.name}! Proud to back one of the most exciting fighters around.`,{kind:'media'});G.msg={t:`Signed with ${m.sp.n}: ${money(m.sp.wk)} a week.`}}
   if(m.type==='fight'){if(C.booked){G.msg={t:'You already have a fight booked.',bad:1};return render()}C.booked={week:C.week+m.o.wk,o:{...m.o,booked:true}};C.offers=[];news(`You accept the challenge. ${dateStr(C.booked.week)}.`);G.msg={t:`Grudge match booked for ${dateStr(C.booked.week)}.`}}
@@ -4303,10 +4436,10 @@ function tutCard(){const k=G.tut.k,T=TUT[k],touch=matchMedia('(pointer:coarse)')
  <div class="row" style="justify-content:center">${G.tut.go?`<button class="btn pri" data-a="tutGo">Start</button><button class="btn" data-a="tutBack">Not now</button>`:`<button class="btn pri" data-a="tutBack">Got it</button>`}</div></div></div>`}
 function tutFirst(k){SET.tut=SET.tut||{};if(SET.tut[k])return false;G.tut={k,go:1};render();return true}
 function trainBlock(){if(C.inj)return`You're injured (${injTxt()}). Rest until it heals.`;if(fightNight())return"It's fight night. No more training.";if((C.ts||0)>=MAXS)return`That's ${MAXS} sessions this week. Rest or skip to next week.`;return''}
-function applyTraining(s,acc,how){const ovr0=ovrStats(C.stats);const g=gymOf(C.gym),own=C.money<g.fee,a=age(),am=a<24?1.15:a<30?1:a<34?.8:.55,ts=C.ts||0;
+function applyTraining(s,acc,how){const ovr0=ovrStats(C.stats),prev={...C.stats};const g=gymOf(C.gym),own=C.money<g.fee,a=age(),am=a<24?1.15:a<30?1:a<34?.8:.55,ts=C.ts||0;
  const gain=Math.max(.2,(1.2+2.8*acc)*g.mult*(g.focus===s?1.3:1)*am*(1-C.fat/160)*Math.max(.18,1.24-EU(C.stats[s])/100)*(own?.55:1))*.72*(1+trainBoost(s))*(1+staffV('trainer'))*(empHas('compound')?1.12:1)*[1,1,.85,.7][Math.min(3,ts)];
- if(!own)C.money-=g.fee;C.stats[s]=Math.min(99,Math.round((C.stats[s]+gain)*10)/10);if(how==='sparring')for(const k of['pow','spd'])C.stats[k]=Math.min(99,Math.round((C.stats[k]+gain*.25)*10)/10);const risk=injRisk();C.ts=ts+1;C.fat=Math.min(100,C.fat+Math.max(4,10-fatSave()));const hurt=Math.random()<risk?injure():null;hurt||SFX.train();saveC();
- const ovr1=ovrStats(C.stats);if(ovr1>ovr0){C.ovrUp=ovr1;SFX.levelUp()}G.msg={t:(ovr1>ovr0?`OVR up! ${ovr0} → ${ovr1}. `:'')+`${SN[s]} +${gain.toFixed(1)} (now ${Math.round(C.stats[s])}).${how==='drill'?` Drill: ${Math.round(acc*12)}/12.`:how!=='quick'?` ${how[0].toUpperCase()+how.slice(1)}: ${Math.round(acc*100)}%.${how==='sparring'?' Power and speed went up a little too.':''}`:''}${own?' Trained on your own.':''} Session ${C.ts}/${MAXS} this week.${hurt?` Ouch: ${hurt.n.toLowerCase()}, out ${hurt.wk} weeks.`:''}`,bad:hurt?1:0};go('train')}
+ if(!own)C.money-=g.fee;C.stats[s]=Math.min(99,Math.round((C.stats[s]+gain)*10)/10);if(how==='sparring')for(const k of['pow','spd'])C.stats[k]=Math.min(99,Math.round((C.stats[k]+gain*.25)*10)/10);const capped=capFix(prev),got=C.stats[s]-prev[s];const risk=injRisk();C.ts=ts+1;C.fat=Math.min(100,C.fat+Math.max(4,10-fatSave()));const hurt=Math.random()<risk?injure():null;hurt||SFX.train();saveC();
+ const ovr1=ovrStats(C.stats);if(ovr1>ovr0){C.ovrUp=ovr1;SFX.levelUp()}G.msg={t:(ovr1>ovr0?`OVR up! ${ovr0} → ${ovr1}. `:'')+`${capped&&got<.05?`You've hit your ceiling: ${capLine()}. ${ageCap(age())<=expCap()?'It rises every birthday.':'Fight more to raise it.'}`:`${SN[s]} +${got.toFixed(1)} (now ${Math.round(C.stats[s])}).${capped?` Capped at ${capLine()}.`:''}`}${how==='drill'?` Drill: ${Math.round(acc*12)}/12.`:how!=='quick'?` ${how[0].toUpperCase()+how.slice(1)}: ${Math.round(acc*100)}%.${how==='sparring'?' Power and speed went up a little too.':''}`:''}${own?' Trained on your own.':''} Session ${C.ts}/${MAXS} this week.${hurt?` Ouch: ${hurt.n.toLowerCase()}, out ${hurt.wk} weeks.`:''}`,bad:hurt?1:0};go('train');if(ovr1>ovr0&&ovr1>=65&&Math.floor(ovr1/5)>Math.floor(ovr0/5))playCS('montage',{look:myLook(),ovr:ovr1,cap:ovrCap()})}
 function injAfter(r,lines){const ko=/KO/.test(r.method),p=(r.win?.05:ko?.28:.12)*(1-staffV('physio'));if(Math.random()<p){const i=injure(INJ.slice(5).concat(INJ.slice(0,2)));if(i)lines.push(`Injury: ${i.n.toLowerCase()}. Out ${i.wk} weeks.`)}}
 function spAfter(r,lines,cells){let b=0;const win=r.win&&!r.draw;for(const s of(C.spons||[])){if(win){b+=s.win}else if(!r.draw&&s.drop){s.left=0;lines.push(`${s.n} dropped you after the loss.`);news(`${s.n} drops you.`)}}C.spons=(C.spons||[]).filter(s=>s.left>0);if(b){C.money+=b;cells.push(['Sponsor bonus','+'+money(b),'pos'])}}
 /* ================= goals, big moments, rematches ================= */
@@ -4335,7 +4468,7 @@ const GOALS=[
  ['twobelts','Win a title in a second division',c=>c.phase==='pro'&&c.pro.belts.length>=1,c=>new Set(c.pro.belts.map(b=>b.replace(/^(GBC|UPF|ICB|WPO) /,''))).size>=2,{m:15000,f:5000}]];
 const goalRw=r=>[r.m?'+'+money(r.m):'',r.f?'+'+fansTxt(r.f)+' fans':'',r.s?`+${r.s} all stats`:''].filter(Boolean).join(' · ');
 function activeGoals(){C.goals=C.goals||[];return GOALS.filter(g=>!C.goals.includes(g[0])&&g[2](C)).slice(0,3)}
-function goalsCheck(){if(!C||C.done)return;C.goals=C.goals||[];const got=[];for(const g of GOALS){if(C.goals.includes(g[0]))continue;let ok=false;try{ok=g[3](C)}catch(e){}if(ok){C.goals.push(g[0]);const r=g[4];if(r.m)C.money+=r.m;if(r.f)C.fans=(C.fans||0)+r.f;if(r.s)for(const k of SK)C.stats[k]=Math.min(99,C.stats[k]+r.s);got.push(g)}}
+function goalsCheck(){if(!C||C.done)return;C.goals=C.goals||[];const got=[];for(const g of GOALS){if(C.goals.includes(g[0]))continue;let ok=false;try{ok=g[3](C)}catch(e){}if(ok){C.goals.push(g[0]);const r=g[4];if(r.m)C.money+=r.m;if(r.f)C.fans=(C.fans||0)+r.f;if(r.s){const P={...C.stats};for(const k of SK)C.stats[k]=Math.min(99,C.stats[k]+r.s);capFix(P)}got.push(g)}}
  if(got.length)moment({k:'goal',t:got.length>1?`${got.length} goals complete`:'Goal complete',sub:got.map(g=>`✓ ${g[1]} (${goalRw(g[4])})`).join('\n')})}
 function moment(m){C.momQ=C.momQ||[];if(m.k==='goal'){const g=C.momQ.find(x=>x.k==='goal');if(g){g.sub+='\n'+m.sub;g.t='Goals complete';return}}C.momQ.push(m);C.momQ=C.momQ.slice(-4)}
 function affordN(){try{const own=new Set(gymR().items.map(x=>x.id));return GITEMS.filter(it=>it.p>=300&&it.p<=C.money&&!own.has(it.id)&&/%|\+/.test(perkTxt(it))).length}catch(e){return 0}}
@@ -4360,10 +4493,10 @@ function careerAfter(r){const o=G.offer,f=o.f||getF(o.id),lines=[],cells=[],ovr0
   else{const left=T.rounds-a.r;const type=left===1?'silver':left===2?'bronze':null;if(type){a.medals.push({t:a.t,type});headline=`${type[0].toUpperCase()+type.slice(1)} medal at the ${T.n}`}else lines.push('Out of the tournament.');a.active=false;a.t++}
   if(a.t>=3)lines.push(age()<18?`You can turn pro at 18. Until then, keep entering the Nationals.`:'Your amateur career is complete. Turn pro from your hub.');else if(!a.active&&a.t>=1)lines.push(`You're a ${ovrStats(C.stats)} OVR. Most boxers turn pro around 65–70.`);
   C.hist.unshift({w:C.week,n:f.name,k:o.label,r:res,m:mtxt,p:null});C.fat=Math.min(100,C.fat+18);const xp=fightXP(r.win?3:1);
-  {const md=headline&&/champion|medal/i.test(headline)?a.medals[a.medals.length-1]:null;if(md){const prize=Math.round({gold:450,silver:220,bronze:110}[md.type]*[1,1.6,2.5][md.t]);C.money+=prize;lines.push(`Prize money: ${money(prize)}.`);cells.push(['Prize',money(prize),'pos']);const n={gold:4,silver:2,bronze:1}[md.type];for(let i=0;i<n;i++){const k=SK[i%4];C.stats[k]=Math.min(99,C.stats[k]+1)}xp.push(`medal bonus +${n} to your attributes`)}}
+  {const md=headline&&/champion|medal/i.test(headline)?a.medals[a.medals.length-1]:null;if(md){const prize=Math.round({gold:450,silver:220,bronze:110}[md.type]*[1,1.6,2.5][md.t]);C.money+=prize;lines.push(`Prize money: ${money(prize)}.`);cells.push(['Prize',money(prize),'pos']);const n={gold:4,silver:2,bronze:1}[md.type];{const P={...C.stats};for(let i=0;i<n;i++){const k=SK[i%4];C.stats[k]=Math.min(99,C.stats[k]+1)}capFix(P)}xp.push(`medal bonus +${n} to your attributes`)}}
   cells.push(['Amateur record',a.w+'-'+a.l],['Overall',ovrC(),'gold'],['Fatigue',Math.round(C.fat)]);if(xp.length)lines.push('Fight experience: '+xp.join(', ')+'.');
   news(`${r.win?'Beat':r.draw?'Drew with':'Lost to'} ${f.name} at the ${T.n} (${mtxt}).`);spAfter(r,lines,cells);injAfter(r,lines);advance(1);if(a.active){bookAm(1);lines.push(`Next bout: ${dateStr(C.booked.week)}.`)}else{a.ven=null;advance(4);lines.push('Tournament over. 4 weeks of rest pass.')}
-  fansAfter(o,r,cells);socialAfterFight(o,r,f);goalsCheck();G.post={res:r,opp:f.name,label:o.label+(o.venue?' · '+o.venue.n:''),headline,lines,cells};saveC();G.scr='post';render();return}
+  fansAfter(o,r,cells);socialAfterFight(o,r,f);goalsCheck();G.post={res:r,opp:f.name,label:o.label+(o.venue?' · '+o.venue.n:''),headline,lines,cells};saveC();postCS(o,r,f,headline,()=>{G.scr='post';render()});return}
  const p=C.pro,R0=Math.round(p.rating),rank0=myRank(),D=C.world.divs[C.div],missed=C.weight>limitOf(C.div);
  let purse=o.purse;if(missed){purse=Math.round(purse*.75);lines.push('You missed weight and lost 25% of your purse.')}
  const net=purse-o.exp;C.money+=net;p.earn+=purse;
@@ -4384,7 +4517,7 @@ function careerAfter(r){const o=G.offer,f=o.f||getF(o.id),lines=[],cells=[],ovr0
  spAfter(r,lines,cells);injAfter(r,lines);{const ko=/KO/.test(r.method)&&!r.win,wk=Math.min(14,4+Math.round(o.rounds/3)+(ko?4:0)+(r.kd&&r.kd.p?2:0));advance(wk);lines.push(`Recovery${ko?' and a medical suspension':''}: ${wk} weeks pass.`)}const rank1=myRank();
  cells.push(['Purse',money(purse)],['Fight costs',o.exp?'−'+money(o.exp):'Covered',o.exp?'neg':''],['Net',money(net),net<0?'neg':'pos'],['Overall',ovrC(),'gold'],['Rank',rank1===0?'Champion':rank1>RMAX?'Unranked':'#'+rank1,rank1===0?'gold':''],['Money',money(C.money),C.money<0?'neg':'']);
  if(rank0!==null&&rank1!==null&&rank1<rank0&&rank1>0)lines.push(`You climb from #${rank0} to #${rank1}.`);
- fansAfter(o,r,cells);socialAfterFight(o,r,f);milestones(r,o,f,rank0,rank1);if(!r.win&&!r.draw&&o.kind!=='defense'&&!o.rematch)C.rematch={id:f.id,w:C.week+mri(4,7)};goalsCheck();G.post={res:r,opp:f.name,label:`${kindOf(o)[0]} · ${CARDS[o.card||'club'].n} · ${BILL[o.bill||0][0]} · ${o.venue?o.venue.n:''}`,headline,lines,cells};saveC();G.scr='post';render()}
+ fansAfter(o,r,cells);socialAfterFight(o,r,f);milestones(r,o,f,rank0,rank1);if(!r.win&&!r.draw&&o.kind!=='defense'&&!o.rematch)C.rematch={id:f.id,w:C.week+mri(4,7)};goalsCheck();G.post={res:r,opp:f.name,label:`${kindOf(o)[0]} · ${CARDS[o.card||'club'].n} · ${BILL[o.bill||0][0]} · ${o.venue?o.venue.n:''}`,headline,lines,cells};saveC();postCS(o,r,f,headline,()=>{G.scr='post';render()})}
 
 /* ================= events ================= */
 /* zoom & pan the gym: pinch or wheel to zoom, drag empty floor to pan */
@@ -4425,7 +4558,7 @@ view.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(t.dataset.r
 
 document.getElementById('screen').append(csc,csCap);csCap.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-talk]');if(!b||!CS.on)return;e.preventDefault();e.stopPropagation();const v=b.dataset.talk;CS.d.talk=v;G.talk=v;CS.hold=false;CS.talkT=CS.t;SFX.coin&&SFX.coin()});csc.addEventListener('pointerdown',e=>{e.preventDefault();endCS()});document.getElementById('fight').addEventListener('pointerdown',()=>{if(FT.rp)stopReplay();else if(FT.walk)endWalk()});
 setVenue({type:'big',lvl:1,n:'Arena'});buildCrowd();buildLogo();makeBg();try{document.documentElement.style.setProperty('--arena','url('+bgc.toDataURL()+')')}catch(e){}render();requestAnimationFrame(frame);
-window.__jb={kd:w=>knockdown(w?F1:F2,w?F2:F1),MUS,SFX,itemThumb,GITEMS,gymR,CS,drawCS,endCS,figF,fpose,fakeE,SCEN,pickScen,scenPick,fxApply,fxTxt,scenUI,playCS,get DR(){return FT.drill},pushAct:k=>acts.push(k),MUS,SFX,MG,mgIn,CS,fpose,bpose,fakeE,endRound,get FTr(){return FT.rp},BT:()=>({bootGloves,BOOT,BP}),R2:()=>({SPR,sprCtx,setView,drawFrontFig,fpose,drawBackFig,bpose,finishSprite}),kdTest:()=>knockdown(F2,F1),kdMe:()=>knockdown(F1,F2),botFight,fdef,oppDef,oppStats,ovrOf,G,FT,get F1(){return F1},get F2(){return F2},A,SET,get C(){return C},set C(v){C=v},advance,simulate,careerAfter,divList,genOffers,acts};
+window.__jb={postCS:(...a)=>postCS(...a),lockerData:(...a)=>lockerData(...a),kd:w=>knockdown(w?F1:F2,w?F2:F1),MUS,SFX,itemThumb,GITEMS,gymR,CS,drawCS,endCS,figF,fpose,fakeE,SCEN,pickScen,scenPick,fxApply,fxTxt,scenUI,playCS,get DR(){return FT.drill},pushAct:k=>acts.push(k),MUS,SFX,MG,mgIn,CS,fpose,bpose,fakeE,endRound,get FTr(){return FT.rp},BT:()=>({bootGloves,BOOT,BP}),R2:()=>({SPR,sprCtx,setView,drawFrontFig,fpose,drawBackFig,bpose,finishSprite}),kdTest:()=>knockdown(F2,F1),kdMe:()=>knockdown(F1,F2),botFight,fdef,oppDef,oppStats,ovrOf,G,FT,get F1(){return F1},get F2(){return F2},A,SET,get C(){return C},set C(v){C=v},advance,simulate,careerAfter,divList,genOffers,acts};
 }
 </script>
 </body>
