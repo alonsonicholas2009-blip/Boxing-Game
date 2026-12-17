@@ -23,6 +23,28 @@
 .spic.bgpic{height:auto;aspect-ratio:16/9}.spic.bgpic img{left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;transform:none;filter:none}
 .bgask{position:absolute;z-index:30;left:50%;bottom:1em;transform:translateX(-50%);width:min(26em,80%);padding:.8em 1em;border-radius:.8em;text-align:center;background:linear-gradient(180deg,#2a2770,#18163f);box-shadow:0 0 0 .12em rgba(255,255,255,.2),0 .6em 1.6em rgba(0,0,0,.6)}
 .bgask>b{font-family:var(--disp);font-weight:400;color:var(--gold)}.bgask p{margin:.3em 0 .6em}.bgask i{font-style:normal;font-weight:700;color:#6ff0a0}.bgask .row{justify-content:center}
+.ovp.btwp{width:min(58em,97vw);max-width:none;padding:.6em .9em .7em;text-align:left}
+.btwh{display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap;justify-content:center;margin-bottom:.45em}
+.btwh h2{font-size:1.5em;margin:0;line-height:1.05}.btwr{color:var(--mut);font-size:.85em}
+.btw3{display:grid;grid-template-columns:1.05fr .95fr 1.15fr;gap:.55em;align-items:start}
+.btw3>section{background:rgba(0,0,0,.22);border-radius:.55em;padding:.45em .55em;margin:0;min-width:0}
+.btw3 h3{margin:0 0 .3em;font-size:.85em;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.btw3 h3 small{color:var(--mut);font-weight:500;text-transform:none;letter-spacing:0;margin-left:.3em}
+.b3t{width:100%;border-collapse:collapse;font-size:.8em;line-height:1.15}
+.b3t th,.b3t td{padding:.2em .25em;border-bottom:.08em solid rgba(255,255,255,.07);white-space:nowrap}
+.b3t th{text-align:left;color:var(--mut);font-weight:500}.b3t td{text-align:center}
+.b3t tr:first-child th{font-size:.85em}.b3t tr:last-child>*{border-bottom:0}
+.b3t th span{display:block;color:var(--ink);font-weight:700}.b3t th small{display:block;font-size:.78em;opacity:.8;white-space:normal;line-height:1.1}
+.b3t td.pos{color:#7ee0a0}.b3t td.neg{color:#ff8a8a}
+.ps3 th{text-align:center}
+.b3n{margin:.3em 0 0;font-size:.72em;color:var(--mut);line-height:1.25}
+.b3hp{display:grid;grid-template-columns:2.2em 1fr 3.2em;align-items:center;gap:.35em;font-size:.78em;margin:.15em 0}
+.b3hp span{color:var(--mut)}.b3hp i{height:.55em;border-radius:.3em;background:rgba(255,255,255,.1);overflow:hidden}.b3hp i b{display:block;height:100%;background:linear-gradient(90deg,#5fd068,#a8ef6a)}
+.b3hp em{font-style:normal;font-weight:700;text-align:right}.b3hp em small{font-size:.85em}
+.b3opts{display:flex;flex-wrap:wrap;gap:.3em;margin-top:.4em}.b3opts .btn{font-size:.72em;padding:.35em .6em}.b3opts .btn small{opacity:.8;font-weight:500}
+.b3tip{margin:.45em 0 0;font-size:.8em;color:var(--ink);text-align:center;line-height:1.3}.b3tip b{color:var(--gold)}
+.b3goal{text-align:center}
+.b3gw{display:flex;justify-content:center;margin-top:.45em}.b3go{min-width:12em}.ovp.btwp .b3opts .btn{font-size:.72em;padding:.35em .6em;min-height:0}
 </style>
 <style>
 /* VOICE: a 16-bit boxing career game: punchy, clear, a bit of fight-night swagger
@@ -1737,7 +1759,7 @@ function tryHit(a,b){if(FT.mode==='drill'){drillContact(a,b);return}
  if(blocked){dmg*=n.type==='power'?.35:n.body?.55:.12;b.st=Math.max(0,b.st-3);b.cw=cdr?22:14;gainPw(b,5)}
  dmg*=b.d.chin;b.lastHit=0;
  if(!n.body&&!blocked){b.fd+=dmg;const bigS=n.type!=='jab',sd=Math.random()<.5?'swA':'swB';b[sd]=Math.min(100,b[sd]+dmg*(bigS?.42:.18)*(FT.spar?.4:1));
-  if(!FT.spar&&FT.mode==='fight'){if(!b.cut){if(bigS&&Math.random()<(n.type==='power'?.05:.008)*(1.25-b.d.chin*.25)){b.cut=8+dmg*1.2;b.cutS=Math.random()<.5?-1:1;FT.cutT={e:b,t:0};callout(b===F1?"You're cut!":'Cut opened!','#ff5a5a')}}else b.cut=Math.min(100,b.cut+dmg*(bigS?.33:.1))}}if(n.body){b.hp-=dmg*.45;b.st=Math.max(0,b.st-dmg*1.6);if(!blocked){b.body+=dmg*.6;b.stMax=Math.max(55,100-b.body*.5)}}else b.hp-=dmg;
+  if(!FT.spar&&FT.mode==='fight'){if(!b.cut){if(bigS&&Math.random()<(n.type==='power'?.05:.008)*(1.25-b.d.chin*.25)){b.cut=8+dmg*1.2;b.cutS=Math.random()<.5?-1:1;FT.cutT={e:b,t:0};callout(b===F1?"You're cut!":'Cut opened!','#ff5a5a')}}else b.cut=Math.min(100,b.cut+dmg*(bigS?.33:.1))}}const HPK=FT.mode==='fight'&&!FT.tut?.84:1;if(n.body){b.hp-=dmg*.45*HPK;b.st=Math.max(0,b.st-dmg*1.6);if(!blocked){b.body+=dmg*.6;b.stMax=Math.max(55,100-b.body*.5)}}else b.hp-=dmg*HPK;
  const rd=rdCur(),k=a===F1?'p':'o';if(a===F1){rd.p+=dmg;if(!blocked)FT.st.pl++}else{rd.o+=dmg;if(!blocked)FT.st.ol++}
  if(!blocked&&rd.pt!==undefined){rd[k+'l']++;if(n.type==='jab')rd[k+'j']++;else rd[k+'w']++;if(n.body)rd[k+'b']++}
  const hp=hitPt(b,n.body),hx=hp.x,hy=hp.y;
@@ -1750,7 +1772,14 @@ function tryHit(a,b){if(FT.mode==='drill'){drillContact(a,b);return}
   spark(hx,hy,big?'#fff2a0':'#ffffff');punchSfx(pw?'power':big?'big':n.body?'body':'jab');
   if(pw){FT.flash=.75;callout('POWER!','#f6c23e');crowd(.3,.06)}else if(big)crowd(a===F1&&FT.home?.24:.16,.05);if(a===F1&&a.combo===4&&!FT.spar){chantSfx();crowd(.3,.08)}
   if(counter&&a===F1&&dmg>=1.8&&!pw){callout(cx&&cx.k==='counter'?'Drilled it!':'Counter!','#f6c23e');FT.flash=Math.max(FT.flash,.25)}}
- if(b.hp<=0)knockdown(b,a)}
+ if(b.hp<=0){
+  /* a jab, a blocked shot or a body shot in the tutorial can't put him down; a clean big shot might, and a good chin can keep him up, rocked */
+  const big=n.type!=='jab'&&!blocked;if(!big&&!FT.tut){b.hp=1}
+  else if(!FT.tut&&FT.mode==='fight'){if(b.svRd!==FT.round){b.svRd=FT.round;b.svN=0}
+   const chn=b.d.chn||60,stay=clamp(.5+(chn-60)/120-(n.type==='power'?.22:0)-(counter?.14:0)-b.kdR*.1-b.svN*.18,.05,.8);
+   if(Math.random()<stay){b.svN++;b.hp=4+chn*.06;b.state='hurt';b.hurtT=Math.max(b.hurtT||0,44);b.imm=b.hurtT+18;b.st=Math.max(0,b.st-10);callout(b===F1?"You're rocked!":'Rocked!',b===F1?'#ff8a8a':'#f6c23e');crowd(.26,.06)}
+   else knockdown(b,a)}
+  else knockdown(b,a)}}
 function knockdown(b,a){if(!FT.spar&&FT.mode==='fight'){FT.rpN=34;FT.rpKd=0;FT.rpAt=0}b.hp=0;b.state='down';b.t=0;b.count=0;b.mash=0;b.kdR++;b.kdT++;b.pn=null;b.guard=false;b.q=[];a.state='idle';a.pn=null;a.q=[];a.guard=false;
  const rd=rdCur();if(b===F2)rd.pk++;else rd.ok++;FT.shake=12;callout('Down!',b===F2?'#f6c23e':'#ff6b6b');punchSfx('power');dust(b);FT.stop=Math.max(FT.stop,14);FT.slow=48;FT.flash=.55;FT.cam.hold=105;FT.cam.focus=b;crowd(.34,.07);
  if(b===F1&&!b.ai)b.need=Math.max(8,14+b.kdT*8-Math.round(b.d.chn/12));
@@ -1760,7 +1789,7 @@ function downTick(b,a){b.t++;
  if(b===F1&&!b.ai){for(const q of a)if(PT[q]||q==='slip'){b.mash++;snd(500+b.mash*10,.03,'square',.02)}b.mash=Math.max(0,b.mash-.03)}
  if(b.kdR>=3){if(b.t===70)endFight(b!==F1,'TKO');return}
  if(b.t>=40&&(b.t-40)%45===0){b.count++;snd(440,.1,'square',.05);if(b.count>=10){endFight(b!==F1,'KO');return}}
- if(b===F1&&!b.ai?(b.count>=2&&b.mash>=b.need):b.count>=b.getUp){b.state='getup';b.t=0;b.hp=clamp(20-5*b.kdT+b.d.chn*.1,8,30);b.gh=b.hp;b.st=Math.max(b.st,40);if(b===F1)callout('Back up!','#7fd0ff')}}
+ if(b===F1&&!b.ai?(b.count>=2&&b.mash>=b.need):b.count>=b.getUp){b.state='getup';b.t=0;b.hp=clamp(30-5*b.kdT+b.d.chn*.12,12,40);b.gh=b.hp;b.st=Math.max(b.st,40);if(b===F1)callout('Back up!','#7fd0ff')}}
 function toNeutral(a,b){if(Math.abs(a.x-b.x)<86){const s=Math.sign(a.x-b.x)||1;a.x=clamp(a.x+s*1.3,-RX,RX);{const w=axisToWorld(a.x,0);if(Math.max(Math.abs(w.x),Math.abs(w.y))>RING-20)a.orb=(a.orb||0)+1.4}a.walk+=.25}a.mv={mx:0,mz:0}}
 function move(e,mv,f){let mx=mv.mx,mz=mv.mz;const m=Math.hypot(mx,mz);if(m>1){mx/=m;mz/=m}
  e.vmx=(e.vmx||0)+(mx-(e.vmx||0))*(m?.2:.28);e.vmz=(e.vmz||0)+(mz-(e.vmz||0))*(m?.2:.28);const vm=Math.hypot(e.vmx,e.vmz);if(vm<.02){e.vmx=e.vmz=0;return}
@@ -1871,25 +1900,33 @@ function upFight(a){
  FT.clock-=180/(SET.roundSec*60);if(!FT.clap&&FT.clock<=10&&FT.clock>0&&!FT.spar){FT.clap=1;SFX.clapper()}if(FT.clock<=0){FT.clock=0;endRound()}}
 function showBetween(){const r=FT.rd[FT.round-1],s=FT.st,pct=(l,t)=>t>=5?Math.round(l/t*100)+'%':'—';scoreRound(r);
  const tot=judges(),rc=r.cards,mine=rc.filter(c=>c[0]>c[1]).length,his=rc.filter(c=>c[1]>c[0]).length;
- const adv=mine===3?'You won the round on all three cards':his===3?'He won the round on all three cards':mine>his?'You edged the round':his>mine?'He edged the round':'Even round';
+ const adv=mine===3?'You won the round':his===3?'He won the round':mine>his?'You edged the round':his>mine?'He edged the round':'Even round',advS=mine===3||his===3?'on all three cards':mine||his?`${Math.max(mine,his)} of 3 cards`:'';
  const tip=F1.st<35?"You're punching yourself out. Pick your shots and let your stamina come back.":r.ol>r.pl+4?"He's out-landing you. Use your guard, then counter when he misses.":F2.d.tip;
  const jn=FT.jn||JUDGES.slice(0,3),cls=(a,b)=>a>b?'pos':a<b?'neg':'';
- const row=(lab,a,b)=>`<tr><td class="n">${a}</td><th>${lab}</th><td class="n">${b}</td></tr>`;
- showOv(`<div class="ovp wide"><p style="margin:0">End of round ${FT.round} of ${FT.rounds}</p><h2 style="margin:.15em 0 .35em;font-size:1.45em">${adv}</h2>
- <div class="btw">
-  <div><h3 class="h3">Scorecards</h3><table class="sc"><tr><th>Judge</th><th>Rd ${FT.round}<small style="display:block;font-weight:400;opacity:.75">You–Him</small></th><th>Total<small style="display:block;font-weight:400;opacity:.75">You–Him</small></th></tr>
-   ${jn.map((n,j)=>`<tr><th>${esc(n)}<small style="display:block;font-weight:400;opacity:.7;font-size:.78em">${JSN[jStyle(n)]}</small></th><td class="${cls(rc[j][0],rc[j][1])}">${rc[j][0]}–${rc[j][1]}</td><td class="${cls(tot[j][0],tot[j][1])}"><b>${tot[j][0]}–${tot[j][1]}</b></td></tr>`).join('')}</table>
-   ${r.pk||r.ok?'<p class="note" style="margin:.3em 0 0">Each knockdown costs a point.</p>':''}</div>
-  <div><h3 class="h3">Round ${FT.round} punches</h3><table class="ps"><tr><td class="n"><b>You</b></td><th></th><td class="n"><b>Him</b></td></tr>
-   ${row('Thrown',r.pt,r.ot)}${row('Landed',r.pl,r.ol)}${row('Accuracy',pct(r.pl,r.pt),pct(r.ol,r.ot))}${row('Jabs landed',r.pj,r.oj)}${row('Power landed',r.pw,r.ow)}${row('Body shots',r.pb,r.ob)}${row('Knockdowns',r.pk,r.ok)}</table>
-   <p class="note" style="margin:.3em 0 0">Fight total: ${s.pl}/${s.pt} landed (${pct(s.pl,s.pt)}) · him ${s.ol}/${s.ot}</p></div>
+ const row=(lab,a,b,hi)=>`<tr><td class="${hi?cls(hi[0],hi[1]):''}">${a}</td><th>${lab}</th><td class="${hi?cls(hi[1],hi[0]):''}">${b}</td></tr>`;
+ showOv(`<div class="ovp btwp">
+ <div class="btwh"><span class="btwr">Round ${FT.round} of ${FT.rounds}</span><h2>${adv}</h2>${advS?`<span class="btwr">${advS}</span>`:''}</div>
+ <div class="btw3">
+  <section><h3>Judges <small>You–Him</small></h3><table class="b3t"><tr><th></th><th>Rd ${FT.round}</th><th>Total</th></tr>
+   ${jn.map((n,j)=>`<tr><th><span>${esc(n.split(' ').slice(-1)[0])}</span><small>${JSN[jStyle(n)]}</small></th><td class="${cls(rc[j][0],rc[j][1])}">${rc[j][0]}–${rc[j][1]}</td><td class="${cls(tot[j][0],tot[j][1])}"><b>${tot[j][0]}–${tot[j][1]}</b></td></tr>`).join('')}</table>
+   ${r.pk||r.ok?'<p class="b3n">Each knockdown costs a point.</p>':''}</section>
+  <section><h3>Punches <small>this round</small></h3><table class="b3t ps3"><tr><td><b>You</b></td><th></th><td><b>Him</b></td></tr>
+   ${row('Landed',`${r.pl}/${r.pt}`,`${r.ol}/${r.ot}`,[r.pl,r.ol])}${row('Accuracy',pct(r.pl,r.pt),pct(r.ol,r.ot))}${row('Power',r.pw,r.ow,[r.pw,r.ow])}${row('Body',r.pb,r.ob,[r.pb,r.ob])}${r.pk||r.ok?row('Knockdowns',r.pk,r.ok,[r.pk,r.ok]):''}</table>
+   <p class="b3n">Fight: you ${s.pl}/${s.pt} · him ${s.ol}/${s.ot}</p></section>
+  ${cornerUI()}
  </div>
- <p class="recov" style="margin:.4em 0">${FT.rec?[FT.rec.p>0?`<b class="pos">+${FT.rec.p} health</b> in your corner`:F1.hp>=99?'<b class="pos">You\'re at full health</b>':'',FT.rec.o>0?`he gets back +${FT.rec.o}`:''].filter(Boolean).map(x=>x+' · ').join(''):''}<b style="color:var(--gold)">Corner:</b> ${esc(tip)}</p>
- ${FT.stakes?`<p class="note" style="margin:.2em 0 .3em"><b class="gold">Side goals:</b> ${FT.stakes.map(k=>stakeLive(k)).join(' · ')}</p>`:''}${cornerUI()}<div class="row"><button class="btn pri" data-o="next">Start round ${FT.round+1}</button></div></div>`)}
+ <p class="b3tip"><b>Coach:</b> ${esc(tip)}</p>
+ ${FT.stakes?`<p class="b3n b3goal"><b class="gold">Side goals:</b> ${FT.stakes.map(k=>stakeLive(k)).join(' · ')}</p>`:''}
+ <div class="b3gw"><button class="btn pri b3go" data-o="next">Start round ${FT.round+1}</button></div></div>`)}
 function dmgTxt(e){const sw=Math.max(e.swA||0,e.swB||0),c=e.cut||0,o=[];if(c>=6)o.push(`cut ${c>=70?'<b class="neg">bad</b>':c>=40?'bleeding':'small'}`);if(sw>=12)o.push(`eye ${sw>=70?'<b class="neg">nearly shut</b>':sw>=40?'swelling':'puffy'}`);return o.join(', ')||'clean'}
-function cornerUI(){if(FT.spar)return'';const c=F1.cut||0,sw=Math.max(F1.swA||0,F1.swB||0),ch=FT.corner,need=c>=6||sw>=12,b=(k,l,d)=>`<button class="btn sm ${ch===k?'pri':''}" data-o="corner" data-v="${k}" ${ch&&ch!==k?'disabled':''}>${l}<small style="display:block;font-weight:500;opacity:.8">${d}</small></button>`;
- return`<div class="cornerc"><p style="margin:.1em 0 .35em"><b class="gold">Corner work</b> <span class="muted">· You: ${dmgTxt(F1)} · Him: ${dmgTxt(F2)}${(F2.cut||0)>=85?' · <b class="gold">the doctor is watching his cut</b>':''}${c>=88?' · <b class="neg">the doctor is watching your cut. Close it or he may stop it</b>':''}</span></p>
- <div class="row" style="gap:.4em;flex-wrap:wrap">${c>=6?b('cut','Close the cut','Cutman works the cut'):''}${sw>=12?b('eye','Ice the eye','Bring the swelling down'):''}${F1.hp<99||ch==='rest'?b('rest','Catch your breath',need?'+6 health instead':'+6 health'):(!need?'<span class="muted" style="font-size:.9em">Nothing to treat. You\'re fresh.</span>':'')}</div></div>`}
+function cornerUI(){const hb=(e,lab,g)=>`<div class="b3hp"><span>${lab}</span><i><b style="width:${Math.round(clamp(e.hp,0,100))}%"></b></i><em>${Math.round(e.hp)}${g>0?` <small class="pos">+${g}</small>`:''}</em></div>`,rec=FT.rec||{};
+ const hp=`${hb(F1,'You',rec.p)}${hb(F2,'Him',rec.o)}`;
+ if(FT.spar)return`<section class="cornerc"><h3>Health</h3>${hp}</section>`;
+ const c=F1.cut||0,sw=Math.max(F1.swA||0,F1.swB||0),ch=FT.corner,b=(k,l,d)=>`<button class="btn sm ${ch===k?'pri':''}" data-o="corner" data-v="${k}" ${ch&&ch!==k?'disabled':''}>${l} <small>${d}</small></button>`;
+ const opts=[c>=6||ch==='cut'?b('cut',ch==='cut'?'Cut closed ✓':'Close the cut',''):'',sw>=12||ch==='eye'?b('eye',ch==='eye'?'Eye iced ✓':'Ice the eye',''):'',F1.hp<99||ch==='rest'?b('rest',ch==='rest'?'Rested ✓':'Catch breath','+6'):''].filter(Boolean);
+ return`<section class="cornerc"><h3>Your corner <small>pick one</small></h3>${hp}
+ <p class="b3n">You: ${dmgTxt(F1)} · Him: ${dmgTxt(F2)}</p>${c>=88?'<p class="b3n neg">The doctor is watching your cut.</p>':(F2.cut||0)>=85?'<p class="b3n gold">The doctor is watching his cut.</p>':''}
+ <div class="b3opts">${opts.length?opts.join(''):'<span class="b3n">Nothing to treat. You\'re fresh.</span>'}</div></section>`}
 function showResult(){const r=FT.res,ttl=r.draw?'Draw':r.win?'You win!':'You lose',how=r.method==='KO'||r.method==='TKO'?`by ${r.method}, round ${r.round} (${r.time})${r.doc?' · doctor stoppage':''}`:r.method==='RTD'?'by retirement':r.draw?'Scorecards split':`by ${({UD:'unanimous',SD:'split',MD:'majority'})[r.method]} decision`;
  showOv(`<div class="ovp"><h2 style="color:${r.win?'var(--gold)':r.draw?'var(--ink)':'#ff8080'}">${ttl}</h2><p style="font-size:1.2em;color:var(--ink)">${how}</p>
  ${r.cards?`<div class="cards">${r.cards.map((c,j)=>{const n=(FT.jn||JUDGES)[j]||'';return`<span><small>${esc(n)}${n?' · '+JSS[jStyle(n)]:''}</small> ${c[0]}–${c[1]}</span>`}).join('')}</div>`:''}${FT.stakes&&!r.sim?stakesRes(r):''}
