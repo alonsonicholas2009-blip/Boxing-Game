@@ -2345,20 +2345,20 @@ function drawLockerCS(g,t,d){const A=170,B=330,ph=t<A?0:t<B?1:2,z=1+.05*ease(Mat
  csLocker(g,t,false);const s=.66,SX=212,PX=278,Y=250;
  // Sal
  let sL={x:-28,y:-74},sR={x:28,y:-74};if(ph===0){const w=Math.sin(t*.35);sR={x:50+w*5,y:-104+Math.cos(t*.35)*4};sL={x:30+w*3,y:-96}}else if(ph===1){const pop=(t-A)%26<5;sR={x:46,y:-150+(pop?3:0)};sL={x:30,y:-140}}else{sR={x:62,y:-122};sL={x:-26,y:-80}}
- csPut(g,csF(1,SAL_LOOK,sL,sR,s,{coach:true,hands:1}),SX,Y);
+ salDraw(g,SX,Y,192*s,Math.floor(t/45)%2);
  // you
  let L={x:-20,y:-100},R={x:20,y:-100},hands=1;if(ph>=1)hands=0;
- if(ph===1){const k=(t-A)%26,left=Math.floor((t-A)/26)%2===0,ext=k<6?k/6:k<10?1:Math.max(0,1-(k-10)/8);if(left)L={x:lerp(-26,-58,ext),y:lerp(-96,-138,ext)};else R={x:lerp(26,-30,ext),y:lerp(-96,-140,ext)};if(left){R={x:26,y:-98}}else{L={x:-26,y:-98}}if(k===6)snd(140,.06,'square',.08)}
+ if(ph===1){const k=(t-A)%22,left=Math.floor((t-A)/22)%2===0,ext=k<5?k/5:k<8?1:Math.max(0,1-(k-8)/7);if(left){L={x:lerp(-24,-16,ext),y:lerp(-96,-146,ext)};R={x:26,y:-98}}else{R={x:lerp(24,14,ext),y:lerp(-96,-146,ext)};L={x:-26,y:-98}}if(k===5)noise(.05,1800,'highpass',.05)}
  else if(ph===2){L={x:-26,y:-96};R={x:26,y:-96}}
  csPut(g,csF(0,d.look,L,R,s,{hands}),PX,Y);
  if(ph===0){const k=Math.min(1,t/A*1.3);csWrap(g,PX,Y,s,L.x,L.y,k);csWrap(g,PX,Y,s,R.x,R.y,Math.max(0,k*1.2-.2))}
- const line=ph===0?'Easy now. Wraps gotta be tight but not too tight. Breathe.':ph===1?'Snap, snap! Like we drilled it. Feet under ya.':(d.line||'');
+ const line=ph===0?'Easy now. Wraps gotta be tight but not too tight. Breathe.':ph===1?'Shadowbox. Snap, snap! Like we drilled it. Feet under ya.':(d.line||'');
  cap(`<b>Coach Sal</b><span>“${esc(line)}”</span><span class="dim">${esc(d.sub||'')}</span>`)}
 
 /* 3. after a loss: a towel, a quiet room, Sal */
 function drawLossCS(g,t,d){const z=1+.04*ease(Math.min(1,t/420));g.setTransform(z,0,0,z,240-240*z,150-150*z);setView(g,1,0,0);
  csLocker(g,t,true);const s=.66,Y=250,PX=282,SX=lerp(80,214,ease(Math.min(1,t/110))),bob=t<110?Math.abs(Math.sin(t*.22))*2:0;
- csPut(g,csF(1,SAL_LOOK,t>130?{x:-26,y:-78}:{x:-28,y:-74},t>130?{x:62,y:-122}:{x:28,y:-74},s,{coach:true,hands:1}),SX,Y-bob);
+ salDraw(g,SX,Y,192*s,-bob);
  const br=Math.sin(t*.06)*1;csPut(g,csF(0,d.look,{x:-30,y:-72+br},{x:30,y:-72+br},s,{hands:1,hy:4}),PX,Y);
  csWrap(g,PX,Y,s,-30,-72,1);csWrap(g,PX,Y,s,30,-72,1);
  // towel over the head and shoulders
@@ -2399,7 +2399,7 @@ function drawBdayCS(g,t,d){const BLOW=200,z=1+.05*ease(Math.min(1,t/420));g.setT
  csR(g,-40,206,560,70,'#6b4a2e');for(let k=0;k<14;k++)csR(g,-40+k*42,206,1,70,'#5a3c24');
  const s=.6,Y=244,ppl=[[150,SAL_LOOK,1],[240,d.look,0],...csOthers(2).map((l,i)=>[[330,72][i],l,0])],hats=['#ff3d5a','#ffc83d','#35e08b','#3d8bff'];
  ppl.forEach(([X,look,coach],i)=>{const cheer=t>BLOW+10,w=Math.sin(t*.2+i);let L={x:-30,y:-72},R={x:30,y:-72};if(cheer&&i!==0){L={x:-36,y:-176+w*5};R={x:36,y:-176-w*5}}else if(cheer&&i===0){R={x:32,y:-140+w*4}}
-  csPut(g,csF(0,look,L,R,s,{hands:1,coach:!!coach,face:cheer?'grin':undefined}),X,Y);const hx=X,hy=Y-196*s;g.fillStyle=hats[i%4];g.beginPath();g.moveTo(hx-7,hy+4);g.lineTo(hx,hy-14);g.lineTo(hx+7,hy+4);g.fill();csR(g,hx-1,hy-16,3,3,'#fff')});
+  if(coach)salDraw(g,X,Y,192*s,cheer?-Math.round(Math.abs(w)*2):0);else csPut(g,csF(0,look,L,R,s,{hands:1,face:cheer?'grin':undefined}),X,Y);const hx=coach?X+1:X,hy=coach?Y-192*s+2:Y-196*s;g.fillStyle=hats[i%4];g.beginPath();g.moveTo(hx-7,hy+4);g.lineTo(hx,hy-14);g.lineTo(hx+7,hy+4);g.fill();csR(g,hx-1,hy-16,3,3,'#fff')});
  setView(g,1,0,0);csR(g,176,212,128,7,'#efeae0');csR(g,182,219,116,34,'#d9d4c8');csR(g,182,219,116,3,'#c8c2b4');
  csR(g,212,192,56,20,'#f5c6d6');csR(g,212,192,56,3,'#fff3f8');csR(g,220,180,40,13,'#ffffff');csR(g,220,180,40,2,'#ffd6e4');for(let i=0;i<5;i++)csR(g,214+i*11,197,5,2,'#ff8ab0');
  const num=String(d.age);ptext(num,240-ptw(num,1)/2,202,'#c8202e',1);
@@ -4380,7 +4380,12 @@ function drawSprint(g,S,t){const W=480,H=270;const sky=g.createLinearGradient(0,
 /* ----- sparring: a short real session with headgear and lighter shots ----- */
 
 /* ================= Coach Sal: voice, portrait and the hands-on tutorial ================= */
-const SAL_LOOK={...COACH,skin:'#a8714c',hair:'short',hc:'#d2d2d2',facial:'mustache'};
+const SAL_LOOK={...COACH,skin:'#e3a46e',hair:'short',hc:'#a8a8a8',facial:'beard',trunks:'#d42a35',trim:'#f4f2ea',gloves:'#d42a35'};
+/* Coach Sal's own sprite: red tracksuit, cap on backwards, arms crossed */
+const SALIMG=new Image();SALIMG.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAABCCAYAAABEibYTAAAFI0lEQVR42tWZX2hbVRzHv4kJXEKadNrW9O8soR2zXUPHxZfEKO0eRg1DhshAKQOhb0M3dFXo9iB5sDrqpPgHsShlzulkjC7O4szqSrKHeWlNm1LaEReyObJ2rllWw5UI8SG7p/fPuTc3N+3E38vNPefe87m/3/n966mpqcEPI8Jn4gW1Oaa606Q2ZzEKe/blEdxMzlDnk9dOFdTAZqMwLXnqmVfBNOymWsFiFHYzOYPQwX/IXOAr5VJMw27wt2cKYk0NmVSAcZE5MhY62EWFVryHv0ZOAQDYIAAwGxO/LAMAXE1Pby6QG2rHth0d5H5taUEyH6vrAcfN4tPxTQIeeX8CwAQA4Muxd0RjRek4UKu5j2V76cjRffji2m+4slr81m07Osj9yNF9AIDXWlbx2fM89X2zEad5bP5b/D7xFi6NfYO1pQVyL8DGUkUtaVBDXnri0krxR0svYikAqZWHMBAYAJy+mgR/O4eKwwIADh85pBj7cGQULNsNjpvF6atJ/JTMKbKNqVQuFWcLprrTxGfihcNvHwLLdku9l5stQt8b1cypllKg1MoyGWupay8Eq1z4UwQAAE8qjCcu3MPQg7TieTnYogabqm9WjE/VNyO6nocnFQbr6ypqFpnDrQv34LVbkUpswOYX0+T5oUxcPSzUYACQO/M1vHYrek6eJ2mt5+R5eO1W1S3x2q0IVrmIxSxyWGplGQlPr+a+trWyuH6DI78nHU7N5/sT04Dbj6FMvKAZh9H1PHV80uFEWyur61nVwNernSDXb3CYX0yX1E53pomu5xHhc5pmle/VQCOrrzxpaTe/mFY1Kw68ohi//MaLYH1dWI3MYbveaiFo9/kfnARsowAEGb57Hyc+6iMJnQWwOhVVmrTU3ok1rD3mRe0xLxUmfBwXmcPa0gIJG3csjHG3H0MP0mCqO01mtdjxMTYMNLIY3RNA9vvj2L7wCSm8NI+cX0zD8dK7kmRQVgH22q3w2p0YvnufmEmo7hE+B699wzsHa5wY3hOQvD9YQ/deU43t8UKwyoX+xLSqWcX7w0XmcObsLdUFBXHHwgAgMadEw3G3v5gRKDLo6cWbr18kUPGCapLw9FJNb2pq8IPPxAvBKlfJGBLHpY+x6Qp0sXaSeijvkvdaHYqXfYxNkqgFD5R/DInVfFZREy20Ysln4gX54lrOVbw6FR48mc/qT21eu1Vzn9yxsMTJout5yfNyU+rKpeWKluPpahP1Vg6xaeVhoDvwi05gQ4TPwccor+6H8Umb0xJq1ybk13G3n+o4Aog2546F0VLXrqqhoc67EvnvgXrMWYmU1epH1/MkmCfzWQTh0pUcyjap40mX7mORsoClzPlInEau3SP1UnnbvmVOk72TlkD38g7orSaaGjLVnaaWunb0J6ZJ8hbDxP1KhM8ZSvBm2sGcHEptOwxCzWqngVsFNWsdQW4FVNNLtwJaMizUoPL4FKCbEoda3isGl2qOywp8NU2zd9ISaMLTq5kcyso0WlCxtl67FVP1zVRo2QVYy5Hk2m5qxRdaQi0oTcuKWoyBRlYVKj5MEkMrAg7WOFWhQgcn794rbqJoUAHkDxT/Ik6tLBMtN61ra2tl0R36jmgkwITr/6cv1VPtxVpNh45X9p+ZH65MY9dOFzm52LXThalWFucuhsi4HCZu/Q0fQQtayDXQghky6c8/nqXC9vcFyCGSME47NjOk4ccfDCgW/PuvLPb3BXDuYoiMvfCcv/xDdr1OIxzAl+rQ/wUJc+Uzz237ogAAAABJRU5ErkJggg==';
+const salReady=()=>SALIMG.complete&&SALIMG.naturalWidth>0;
+SALIMG.addEventListener('load',()=>{document.querySelectorAll('canvas.cport').forEach(c=>{c._d=0});try{coachPorts()}catch(e){}});
+function salDraw(g,X,Y,h,bob){if(!salReady())return;const k=h/SALIMG.height,w=Math.round(SALIMG.width*k);const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(SALIMG,Math.round(X-w/2),Math.round(Y-h+(bob||0)),w,Math.round(h));g.imageSmoothingEnabled=sm}
 const TUT_OFFER="Hey, kid! Welcome to the gym. Name's Sal, I'll be workin' your corner. Want a quick lesson in the ring before I show ya around? Two minutes, hands on.";
 const CV={v:null};
 function pickVoice(){try{if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices()||[],en=vs.filter(v=>/^en/i.test(v.lang));if(!en.length)return vs[0]||null;
@@ -4413,9 +4418,9 @@ function coachSpeak(t,blips){coachStop();let m=cvMode();if(m==='off'||!t)return 
  if(m==='sal'){const d=salRec(String(t));if(d)return d;audio();if(!AC||AC.state==='closed')m='voice'}
  if(m==='voice'&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));CV.v=CV.v||pickVoice();if(CV.v){u.voice=CV.v;u.lang=CV.v.lang}else u.lang='en-US';u.pitch=.7;u.rate=1.05;u.volume=1;speechSynthesis.speak(u);return 0}catch(e){}}
  return salBabble(t)}
-function coachPort(c){if(!c||c._d)return;c._d=1;const W=c.width,H=c.height,m=SPR.m;if(m.width!==260){m.width=260;m.height=300}const mg=sprCtx(m);mg.clearRect(0,0,260,300);
- const e={state:'idle',guard:false,st:100,seed:1,walk:0,pn:null};setView(mg,1.55,130,355);const P=fpose(e);P.gL={x:-34,y:-96,s:1};P.gR={x:34,y:-96,s:1};drawFrontFig(SAL_LOOK,P,true,0);finishSprite(m,false);
- const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#2a2770';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,236,200,.08)';g.fillRect(0,0,W,H*.5);g.drawImage(m,70,62,120,120,0,0,W,H)}
+function coachPort(c){if(!c||c._d||!salReady())return;c._d=1;const W=c.width,H=c.height,g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.fillStyle='#2a2770';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,236,200,.08)';g.fillRect(0,0,W,H*.5);
+ g.drawImage(SALIMG,3,0,22,22,0,Math.round(H*.06),W,Math.round(H*.94))}
 const coachPorts=()=>document.querySelectorAll('canvas.cport').forEach(coachPort);
 const tTxt=S=>typeof S.say==='function'?S.say():(!TOUCH&&S.keys)||S.say;
 const TS=[
