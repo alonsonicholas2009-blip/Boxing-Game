@@ -71,7 +71,7 @@ body[data-scr=home]:not([data-mm="0"]) #view{padding:0;background:none}
 .mm1b:hover,.mm1b:focus-visible{color:#ffc83d}.mm1b:hover::after,.mm1b:focus-visible::after{opacity:1}
 .mm1r{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:100%}
 .mm1frame{position:relative;height:min(100%,18em);max-height:calc(100% - 1.6em);aspect-ratio:1/1;max-width:100%;border:.22em solid #efe2c4;outline:.08em solid #b8913e;outline-offset:.24em;box-shadow:0 0 2.5em rgba(255,200,110,.12),0 1em 2em rgba(0,0,0,.8);background:#0b0708}
-.mm1frame canvas{display:block;width:100%;height:100%}
+.mm1frame canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .mm1live,.mm1clock{position:absolute;top:.5em;font-family:"Anton",sans-serif;font-size:.62em;letter-spacing:.1em;text-transform:uppercase;padding:.12em .5em;line-height:1.2}
 .mm1live{left:.5em;background:#b3171d;color:#fff;display:flex;align-items:center;gap:.35em}.mm1live i{width:.45em;height:.45em;border-radius:50%;background:#fff;animation:blink 1.2s steps(2) infinite}
 .mm1clock{right:.5em;background:rgba(10,6,6,.78);color:#ffc83d;font-variant-numeric:tabular-nums}
@@ -2872,7 +2872,7 @@ function mmScreen(){const s=load('jb2_career'),ok=s&&!s.done,it=mmItems(s,ok),me
   <div class="mm1l"><div class="mm1top">★ Tonight · Main Event ★</div><h1 class="mm1t">JAWBREAKER</h1><div class="mm1band">BOXING</div>
    <button class="mm1p" ${mmAttr(p)}><b>${esc(p.t)}</b><span>${esc(p.sub)}</span><i>▶</i></button>${nc?`<button class="mm1nc" data-a="newCareer">or start a new career</button>`:''}
    <nav class="mm1menu">${rest.map(i=>`<button class="mm1b" ${mmAttr(i)} title="${esc(i.sub)}">${esc(i.t)}</button>`).join('')}</nav></div>
-  <div class="mm1r"><div class="mm1frame"><canvas class="rsc" width="${RSV*RSS}" height="${RSV*RSS}"></canvas>
+  <div class="mm1r"><div class="mm1frame"><canvas class="rsc" width="${RSPX}" height="${RSPX}"></canvas>
     <span class="mm1live"><i></i>Live</span><span class="mm1clock">RD ${RS.rd||1} · ${Math.floor((RS.sec??180)/60)}:${String((RS.sec??180)%60).padStart(2,"0")}</span>
     <div class="mm1lower"><b>${esc(me)}</b><em>vs</em><b>The Champ</b></div></div>
    <div class="mm1foot">12 rounds · for the world title</div></div></section>`}
@@ -2880,7 +2880,7 @@ function mmPaint(){if(G.scr!=='home')return;const c=view.querySelector('canvas.r
 
 /* ===== main menu: a live fight seen from ringside (smooth illustrated scene) ===== */
 const RS={on:false,c:null,g:null,t:0,acc:0,last:0,F:null,ref:null,fx:[],bg:null,fg:null,cx:null,sec:null,rd:1};
-const RSW=200,RSH=200,RSFEET=150,RSV=136,RSS=3,RSOY=50;
+const RSW=200,RSH=200,RSFEET=150,RSV=136,RSS=4,RSOY=50,RSPX=170;
 const rsHex=h=>{const n=parseInt((h||'#888888').slice(1),16);return[n>>16&255,n>>8&255,n&255]};
 const rsSh=(h,k)=>{const[r,g,b]=rsHex(h);return k<=1?`rgb(${r*k|0},${g*k|0},${b*k|0})`:`rgb(${Math.min(255,r+(255-r)*(k-1))|0},${Math.min(255,g+(255-g)*(k-1))|0},${Math.min(255,b+(255-b)*(k-1))|0})`};
 const rsE=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,rsOut=u=>1-Math.pow(1-u,3);
@@ -2958,7 +2958,7 @@ const RSOL='#1a100c',RSLW=.5;
 function rsCap(g,a,b,ra,rb){const an=Math.atan2(b.y-a.y,b.x-a.x);g.beginPath();g.arc(a.x,a.y,ra,an+Math.PI/2,an+Math.PI*1.5);g.arc(b.x,b.y,rb,an-Math.PI/2,an+Math.PI/2);g.closePath()}
 function rsFill(g,c,w=RSLW){g.fillStyle=c;g.fill();g.lineWidth=w;g.strokeStyle=RSOL;g.lineJoin='round';g.stroke()}
 function rsFig(g,f,X,Y,k,ref){const L=f.look||{},dir=f.dir,fe=f.fall>0?rsE(Math.min(1,f.fall)):0,ang=-fe*Math.PI/2*.97;
- const ca=Math.cos(ang),sa=Math.sin(ang),buck=Math.min(1,fe*2.2),O=.6*k;
+ const ca=Math.cos(ang),sa=Math.sin(ang),buck=Math.min(1,fe*2.2),O=.92*k;
  const W=p=>{const x=p.x*ca-p.y*sa,y=p.x*sa+p.y*ca;return{x:X+dir*x*k,y:Y+y*k}};
  const p=rsPose(f,ref);if(buck>0){p.hip.y+=buck*5;p.sh.y+=buck*5;p.hd.y+=buck*5;p.hip.x-=buck*2}
  const sk=L.skin||'#b0714a',skD=rsSh(sk,.74),skL=rsSh(sk,1.14),tr=ref?'#161616':(L.trunks||'#c21f2b'),trD=ref?'#0c0c0c':rsSh(tr,.72),tm=ref?'#161616':(L.trim||'#f4f2ea'),gl=L.gloves||'#c21f2b',hc=L.hc||'#1a1210';
@@ -2994,7 +2994,7 @@ function rsFig(g,f,X,Y,k,ref){const L=f.look||{},dir=f.dir,fe=f.fall>0?rsE(Math.
  layer([poly(torso,tfill),cap(W({x:s.x+.4,y:s.y}),W({x:p.hd.x-1.2,y:p.hd.y+4.2}),u(2.9),u(2.7),sk),cap(wb,wf,u(4),u(4.1),tr),ell(hc0,u(HR),u(HR*1.1),0,sk)]);
  if(ref){g.strokeStyle='#222';g.lineWidth=u(.8);for(const dx of[-3,0,3]){const a1=W({x:s.x+dx,y:s.y}),a2=W({x:h.x+dx*.7,y:h.y-3});g.beginPath();g.moveTo(a1.x,a1.y);g.lineTo(a2.x,a2.y);g.stroke()}
   const bt=W({x:s.x+4.8,y:s.y+.6});g.fillStyle='#111';g.beginPath();g.ellipse(bt.x,bt.y,u(1.7),u(.9),0,0,7);g.fill()}
- else{g.strokeStyle=rsSh(sk,.6);g.lineWidth=u(.5);g.globalAlpha=.7;const c1=W({x:s.x+1.2,y:s.y+6.6}),c2=W({x:s.x+6,y:s.y+6.8}),c3=W({x:s.x+3.8,y:s.y+5.2});g.beginPath();g.moveTo(c1.x,c1.y);g.quadraticCurveTo(c3.x,c3.y+u(2),c2.x,c2.y);g.stroke();
+ else{g.strokeStyle=rsSh(sk,.62);g.lineWidth=u(.9);g.globalAlpha=1;const c1=W({x:s.x+1.2,y:s.y+6.6}),c2=W({x:s.x+6,y:s.y+6.8}),c3=W({x:s.x+3.8,y:s.y+5.2});g.beginPath();g.moveTo(c1.x,c1.y);g.quadraticCurveTo(c3.x,c3.y+u(2),c2.x,c2.y);g.stroke();
   const a1=W({x:h.x+4,y:h.y-11.5}),a2=W({x:h.x+4.3,y:h.y-6});g.beginPath();g.moveTo(a1.x,a1.y);g.lineTo(a2.x,a2.y);g.stroke();g.globalAlpha=1}
  layer(legParts(nearLead?p.fl:p.fr,false,nearLead?0:p.heel));
  if(!ref){g.strokeStyle=tm;g.lineCap='round';g.lineWidth=u(1.6);g.beginPath();const w1=W({x:h.x-5.6,y:h.y-4.4}),w2=W({x:h.x+5.8,y:h.y-4.8});g.moveTo(w1.x,w1.y);g.lineTo(w2.x,w2.y);g.stroke();
@@ -3007,9 +3007,9 @@ function rsFig(g,f,X,Y,k,ref){const L=f.look||{},dir=f.dir,fe=f.fall>0?rsE(Math.
  if(L.hair!=='bald'){g.save();g.beginPath();g.ellipse(0,0,u(HR)+.01,u(HR*1.1),0,0,7);g.clip();g.beginPath();g.moveTo(u(7),u(-3.6));g.quadraticCurveTo(u(2.4),u(-3),u(-1.2),u(-2.4));g.quadraticCurveTo(u(-3.4),u(.2),u(-4.2),u(3.6));g.lineTo(u(-8),u(4.6));g.lineTo(u(-8),u(-9));g.lineTo(u(8),u(-9));g.closePath();g.fillStyle=hc;g.fill();g.restore();
   g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(u(-.5),u(-4.6),u(2.6),u(.9),-.2,0,7);g.fill()}
  if(L.facial&&L.facial!=='none'){g.fillStyle=hc;g.beginPath();g.ellipse(u(3.2),u(4.8),u(2.8),u(1.5),.15,0,Math.PI);g.fill()}
- g.fillStyle='#fff';g.beginPath();g.ellipse(u(3.5),u(-.4),u(.95),u(.8),0,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.ellipse(u(3.9),u(-.4),u(.55),u(.7),0,0,7);g.fill();
- g.strokeStyle=rsSh(hc,.75);g.lineWidth=u(.75);g.lineCap='round';g.beginPath();g.moveTo(u(2.3),u(-1.9));g.lineTo(u(4.9),u(-1.7));g.stroke();
- g.strokeStyle=rsSh(sk,.55);g.lineWidth=u(.45);g.beginPath();g.moveTo(u(4.4),u(3.4));g.lineTo(u(5.6),u(3.2));g.stroke();
+ g.fillStyle='#111';g.beginPath();g.ellipse(u(3.7),u(-.3),u(.85),u(.95),0,0,7);g.fill();
+ g.strokeStyle=rsSh(hc,.7);g.lineWidth=u(.95);g.lineCap='round';g.beginPath();g.moveTo(u(2.3),u(-1.9));g.lineTo(u(4.9),u(-1.7));g.stroke();
+ 
  if(f.hurt>10&&!ref){g.fillStyle='rgba(150,20,20,.55)';g.beginPath();g.ellipse(u(5.3),u(2.4),u(.7),u(.45),0,0,7);g.fill()}
  g.restore();
  const nearA=armParts(front[0],front[1],false,nearLead?hk:0);layer(nearA.parts);gloveShine(nearA)}
@@ -3044,7 +3044,7 @@ function rsBg(){const S=RSS,c=document.createElement('canvas');c.width=RSW*S;c.h
  RS.fg=f2;return c}
 const RSROPES=[['#b3171d',[91,166]],['#efe2c4',[80,153]],['#b3171d',[69,140]]];
 function rsRope(g,x0,y0,x1,y1,c,w){g.lineCap='round';g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=w;g.beginPath();g.moveTo(x0,y0+w*.7);g.lineTo(x1,y1+w*.7);g.stroke();g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=w*.3;g.beginPath();g.moveTo(x0,y0-w*.22);g.lineTo(x1,y1-w*.22);g.stroke()}
-function rsDraw(){const g=RS.g;if(!g)return;if(!RS.bg)RS.bg=rsBg();const S=RSS,dnF=RS.F.find(f=>f.st!=='idle'&&f.st!=='punch'),mid=dnF?dnF.x-dnF.dir*20:(RS.F[0].x+RS.F[1].x)/2;
+function rsDraw(){if(!RS.g)return;if(!RS.hi){RS.hi=document.createElement('canvas');RS.hi.width=RS.hi.height=RSV*RSS;RS.hg=RS.hi.getContext('2d')}const g=RS.hg;if(!RS.bg)RS.bg=rsBg();const S=RSS,dnF=RS.F.find(f=>f.st!=='idle'&&f.st!=='punch'),mid=dnF?dnF.x-dnF.dir*20:(RS.F[0].x+RS.F[1].x)/2;
  RS.cx=RS.cx==null?mid:RS.cx+(mid-RS.cx)*.035;const ox=clamp(RS.cx-RSV/2,0,RSW-RSV);
  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=true;g.drawImage(RS.bg,ox*S,RSOY*S,RSV*S,RSV*S,0,0,RSV*S,RSV*S);g.setTransform(S,0,0,S,-ox*S,-RSOY*S);
  if(Math.random()<.06){const x=ox+Math.random()*RSV,y=58+Math.random()*44;g.save();g.globalCompositeOperation='lighter';const fg=g.createRadialGradient(x,y,0,x,y,4);fg.addColorStop(0,'rgba(255,255,255,.95)');fg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=fg;g.fillRect(x-4,y-4,8,8);g.restore()}
@@ -3055,7 +3055,7 @@ function rsDraw(){const g=RS.g;if(!g)return;if(!RS.bg)RS.bg=rsBg();const S=RSS,d
   else{g.fillStyle=`rgba(210,238,255,${1-e.t/e.life})`;g.beginPath();g.arc(e.x,e.y,.55,0,7);g.fill()}}
  g.drawImage(RS.fg,0,0,RSW*S,RSH*S,0,0,RSW,RSH);
  const dn=RS.F.find(f=>f.st==='down');if(dn&&dn.dnT>24){const n=Math.min(8,Math.floor((dn.dnT-24)/18)+1);g.font='400 13px "Anton",sans-serif';g.textAlign='center';g.lineWidth=2.4;g.strokeStyle='#1c1410';g.strokeText(String(n),R.x+(R.x<RS.cx?-9:9),66);g.fillStyle='#ffc83d';g.fillText(String(n),R.x+(R.x<RS.cx?-9:9),66)}
- g.setTransform(1,0,0,1,0,0)}
+ g.setTransform(1,0,0,1,0,0);const o=RS.g;o.imageSmoothingEnabled=false;o.drawImage(RS.hi,0,0,RSV*RSS,RSV*RSS,0,0,RSPX,RSPX)}
 
 const SCR={};
 SCR.hof=()=>hofScr();SCR.empire=()=>empScr();SCR.trophy=()=>trophyScr();
