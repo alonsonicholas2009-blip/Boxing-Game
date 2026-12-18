@@ -52,29 +52,35 @@ body[data-scr=home]:not([data-mm="0"]) #view{padding:0;background:none}
 .mmfig{position:absolute;image-rendering:pixelated;pointer-events:none}.mmfig.flip{transform:scaleX(-1)}
 
 
-/* 1 · fight poster */
-.mm1{background:#efe2c4;color:#1c1410;display:grid;grid-template-columns:1.05fr 1fr}
-.mm1paper{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.45),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,70,20,.18),transparent 55%),repeating-linear-gradient(0deg,rgba(80,50,20,.04) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(80,50,20,.03) 0 1px,transparent 1px 7px);box-shadow:inset 0 0 4em rgba(90,50,10,.35)}
-.mm1l{padding:.7em 0 2.4em 1.3em;justify-content:center;display:flex;flex-direction:column;min-width:0}
-.mm1top{font-family:"Rye",serif;color:#b3171d;font-size:.95em;letter-spacing:.06em}
-.mm1t{font-family:"Anton",sans-serif;font-weight:400;font-size:4.1em;line-height:.9;margin:.05em 0 0;letter-spacing:-.01em;color:#1c1410;transform:scaleY(1.12);transform-origin:top left;text-shadow:.04em .04em 0 #c7a76a}
-.mm1band{align-self:flex-start;margin-top:.45em;background:#b3171d;color:#efe2c4;font-family:"Anton",sans-serif;font-size:1.25em;letter-spacing:.55em;padding:.05em .4em .05em .95em;transform:rotate(-1.5deg)}
-.mm1menu{margin-top:.6em;display:grid;gap:.05em;border-top:.18em solid #1c1410;border-bottom:.18em solid #1c1410;padding:.3em 0}
-.mm1b{display:flex;align-items:baseline;gap:.7em;padding:.16em .2em;border-bottom:.07em dashed rgba(28,20,16,.35)}.mm1b:last-child{border-bottom:0}
-.mm1b b{flex:none;font-family:"Anton",sans-serif;font-weight:400;font-size:1.3em;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
-.mm1b span{font-family:"Rye",serif;font-size:.72em;color:#6b4a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mm1b.pri b{color:#b3171d}.mm1b:hover b,.mm1b:focus-visible b{color:#b3171d;text-decoration:underline .08em}
-.mm1r{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.9em 1.4em 2.9em .4em;min-width:0}
-.mm1frame{position:relative;height:min(100%,17em);aspect-ratio:1/1;max-width:100%;background:#1c1410;padding:.3em;box-shadow:0 0 0 .14em #efe2c4,0 0 0 .32em #1c1410,.5em .55em 0 rgba(28,20,16,.28);transform:rotate(1.2deg)}
-.mm1frame canvas{display:block;width:100%;height:100%;image-rendering:pixelated;filter:sepia(.18) saturate(1.05) contrast(1.06)}
-.mm1dots{position:absolute;inset:.3em;pointer-events:none;background:radial-gradient(circle,rgba(28,20,16,.22) .5px,transparent .9px) 0 0/.32em .32em;mix-blend-mode:multiply}
-.mm1live{position:absolute;top:.55em;left:.55em;background:#b3171d;color:#efe2c4;font-family:"Anton",sans-serif;font-size:.62em;letter-spacing:.12em;padding:.05em .45em;text-transform:uppercase}
-.mm1bout{margin-top:.6em;display:flex;align-items:baseline;gap:.45em;max-width:100%;transform:rotate(-1deg)}
-.mm1bout b{font-family:"Anton",sans-serif;font-weight:400;font-size:1.15em;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mm1bout em{font-family:"Rye",serif;font-style:normal;color:#b3171d;font-size:1em}
-.mm1foot{margin-top:.25em;text-align:center;font-family:"Rye",serif;font-size:.6em;color:#1c1410;border-top:.12em solid #1c1410;padding-top:.25em;white-space:nowrap}
-.mm1fold{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent 49.6%,rgba(90,60,20,.13) 50%,rgba(255,255,255,.18) 50.3%,transparent 50.8%),linear-gradient(0deg,transparent 49.6%,rgba(90,60,20,.1) 50%,rgba(255,255,255,.15) 50.3%,transparent 50.8%)}
-body[data-scr=home] .corner .btn{background:#1c1410;color:#efe2c4;border-radius:0;box-shadow:.15em .15em 0 #b3171d;font-family:"Anton",sans-serif;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+/* fight poster main menu */
+.mm1{background:radial-gradient(ellipse at 28% 18%,#f7eedb,#efe3c8 55%,#e3d2ad);color:#1c1410;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:1.6em;padding:1em 1.8em 2.4em}
+.mm1::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 5em rgba(110,70,20,.28)}
+.mm1l{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.mm1top{font-family:"Rye",serif;color:#b3171d;font-size:.82em;letter-spacing:.08em}
+.mm1t{font-family:"Anton",sans-serif;font-weight:400;font-size:4.3em;line-height:.92;margin:.08em 0 0;color:#1c1410;letter-spacing:.005em;text-shadow:.045em .045em 0 #d7bd86}
+.mm1band{margin-top:.35em;background:#b3171d;color:#f7eedb;font-family:"Anton",sans-serif;font-size:1.05em;letter-spacing:.62em;padding:.08em .3em .08em .9em}
+.mm1p{margin-top:1em;width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.6em;padding:.45em .8em .45em .9em!important;background:#1c1410!important;color:#f7eedb!important;box-shadow:.22em .22em 0 #b3171d;transition:transform .12s,box-shadow .12s}
+.mm1p b{font-family:"Anton",sans-serif;font-weight:400;font-size:1.45em;letter-spacing:.04em;text-transform:uppercase;line-height:1.05}
+.mm1p span{grid-row:2;font-size:.66em;color:#d9c9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm1p i{grid-row:1/3;grid-column:2;font-style:normal;color:#ffc83d;font-size:1.1em}
+.mm1p:hover,.mm1p:focus-visible{transform:translate(-.08em,-.08em);box-shadow:.32em .32em 0 #b3171d}
+.mm1menu{margin-top:.75em;width:100%;display:grid;grid-template-columns:1fr 1fr;border-top:.12em solid #1c1410}
+.mm1b{font-family:"Anton",sans-serif;font-size:1.12em;letter-spacing:.04em;text-transform:uppercase;padding:.42em .1em .38em!important;border-bottom:.06em solid rgba(28,20,16,.28)!important;position:relative;transition:color .12s,padding .12s}
+.mm1b:nth-child(odd){margin-right:.7em}
+.mm1b::after{content:"▸";position:absolute;right:.15em;opacity:0;color:#b3171d;transition:opacity .12s}
+.mm1b:hover,.mm1b:focus-visible{color:#b3171d}.mm1b:hover::after,.mm1b:focus-visible::after{opacity:1}
+.mm1r{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:100%}
+.mm1frame{position:relative;height:min(100%,18em);max-height:calc(100% - 1.6em);aspect-ratio:1/1;max-width:100%;border:.28em solid #1c1410;outline:.12em solid #1c1410;outline-offset:.22em;box-shadow:.55em .55em 0 rgba(28,20,16,.18);background:#0b0708}
+.mm1frame canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.mm1live,.mm1clock{position:absolute;top:.5em;font-family:"Anton",sans-serif;font-size:.62em;letter-spacing:.1em;text-transform:uppercase;padding:.12em .5em;line-height:1.2}
+.mm1live{left:.5em;background:#b3171d;color:#fff;display:flex;align-items:center;gap:.35em}.mm1live i{width:.45em;height:.45em;border-radius:50%;background:#fff;animation:blink 1.2s steps(2) infinite}
+.mm1clock{right:.5em;background:rgba(10,6,6,.78);color:#ffc83d;font-variant-numeric:tabular-nums}
+.mm1lower{position:absolute;left:.5em;right:.5em;bottom:.5em;display:flex;justify-content:center;align-items:baseline;gap:.5em;background:rgba(10,6,6,.82);border-left:.25em solid #b3171d;padding:.15em .6em;color:#f7eedb}
+.mm1lower b{font-family:"Anton",sans-serif;font-weight:400;font-size:.85em;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm1lower em{font-family:"Rye",serif;font-style:normal;color:#ffc83d;font-size:.7em}
+.mm1nc{align-self:flex-end;margin-top:.45em;font-family:"Rye",serif;font-size:.68em;color:#6b4a2e;text-decoration:underline;text-underline-offset:.2em}.mm1nc:hover{color:#b3171d}.mm1nc+.mm1menu{margin-top:.35em}
+.mm1foot{margin-top:.75em;font-family:"Rye",serif;font-size:.66em;letter-spacing:.06em;color:#6b4a2e}
+body[data-scr=home] .corner .btn{background:#1c1410;color:#f7eedb;border-radius:0;box-shadow:.15em .15em 0 #b3171d;font-family:"Anton",sans-serif;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
 </style>
 <style>
 /* VOICE: a 16-bit boxing career game: punchy, clear, a bit of fight-night swagger
@@ -2861,13 +2867,15 @@ function mmItems(s,ok){const it=[];
 const mmAttr=i=>`data-a="${i.a}"${i.v?` data-v="${i.v}"`:''}`;
 const MM_RIVAL={skin:'#e7b68b',hair:'short',hc:'#3b2416',facial:'',trunks:'#1f5fd6',trim:'#f4f2ea',gloves:'#1f5fd6'};
 function mmLook(){const s=load('jb2_career');return s&&!s.done&&s.look?s.look:HERO}
-function mmScreen(){const s=load('jb2_career'),ok=s&&!s.done,it=mmItems(s,ok),me=ok?s.name:'You';
- return`<section class="mm mm1"><div class="mm1paper"></div><i class="mm1fold"></i>
-  <div class="mm1l"><div class="mm1top">★ Tonight · Live · Main Event ★</div><h1 class="mm1t">JAWBREAKER</h1><div class="mm1band">BOXING</div>
-   <div class="mm1menu">${it.map((i,k)=>`<button class="mm1b ${i.pri?'pri':''}" ${mmAttr(i)}><b>${k===0?'★ ':''}${esc(i.t)}</b><span>${esc(i.sub)}</span></button>`).join('')}</div></div>
-  <div class="mm1r"><div class="mm1frame"><canvas class="rsc" width="${RSV}" height="${RSV}"></canvas><i class="mm1dots"></i><span class="mm1live">● Live</span></div>
-   <div class="mm1bout"><b>${esc(me)}</b><em>vs</em><b>The Champ</b></div>
-   <div class="mm1foot">12 rounds for the title · Ringside seats $5 · No refunds</div></div></section>`}
+function mmScreen(){const s=load('jb2_career'),ok=s&&!s.done,it=mmItems(s,ok),me=ok?s.name:'You',[p,...rest0]=it,nc=ok?rest0.find(i=>i.a==='newCareer'):null,rest=rest0.filter(i=>i!==nc);
+ return`<section class="mm mm1">
+  <div class="mm1l"><div class="mm1top">★ Tonight · Main Event ★</div><h1 class="mm1t">JAWBREAKER</h1><div class="mm1band">BOXING</div>
+   <button class="mm1p" ${mmAttr(p)}><b>${esc(p.t)}</b><span>${esc(p.sub)}</span><i>▶</i></button>${nc?`<button class="mm1nc" data-a="newCareer">or start a new career</button>`:''}
+   <nav class="mm1menu">${rest.map(i=>`<button class="mm1b" ${mmAttr(i)} title="${esc(i.sub)}">${esc(i.t)}</button>`).join('')}</nav></div>
+  <div class="mm1r"><div class="mm1frame"><canvas class="rsc" width="${RSV}" height="${RSV}"></canvas>
+    <span class="mm1live"><i></i>Live</span><span class="mm1clock">RD ${RS.rd||1} · ${Math.floor((RS.sec??180)/60)}:${String((RS.sec??180)%60).padStart(2,"0")}</span>
+    <div class="mm1lower"><b>${esc(me)}</b><em>vs</em><b>The Champ</b></div></div>
+   <div class="mm1foot">12 rounds · for the world title</div></div></section>`}
 function mmPaint(){if(G.scr!=='home')return;const c=view.querySelector('canvas.rsc');if(c)rsStart(c)}
 
 /* ===== main menu: a live fight seen from ringside, side on (low-res pixel scene) ===== */
@@ -2876,12 +2884,13 @@ const RSW=200,RSH=200,RSFEET=150,RSV=136;
 const rsDark=(h,k)=>{const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return`rgb(${r*k|0},${g*k|0},${b*k|0})`};
 function rsStart(c){RS.c=c;RS.g=c.getContext('2d');if(!RS.F){const me=mmLook();RS.F=[rsMk(me,82,1),rsMk(MM_RIVAL,118,-1)];RS.ref={x:150,tx:150,arm:0,walk:0}}
  if(!RS.on){RS.on=true;RS.last=performance.now();RS.acc=0;requestAnimationFrame(rsLoop)}rsDraw()}
+function rsClock(){RS.sec=(RS.sec==null?180:RS.sec)-1;if(RS.sec<0){RS.sec=180;RS.rd=(RS.rd||1)%12+1}const el=view.querySelector('.mm1clock');if(el)el.textContent=`RD ${RS.rd||1} · ${Math.floor(RS.sec/60)}:${String(RS.sec%60).padStart(2,'0')}`}
 function rsLoop(now){if(!RS.c||!RS.c.isConnected){RS.on=false;return}RS.acc+=Math.min(100,now-RS.last);RS.last=now;let n=0;while(RS.acc>=1000/60){rsTick();RS.acc-=1000/60;n++}if(n)rsDraw();requestAnimationFrame(rsLoop)}
 function rsMk(look,x,dir){return{look,x,tx:x,dir,st:'idle',cool:20+Math.random()*30,bob:Math.random()*9,act:null,q:[],head:0,lean:0,guard:0,gT:0,dip:0,dmg:0,fall:0,dnT:0,hurt:0,step:0}}
 /* ---------- simulation ---------- */
 const RSP={jab:{h:'lead',dur:15,y:-54,pow:1},cross:{h:'rear',dur:19,y:-54,pow:2},hook:{h:'lead',dur:21,y:-54,pow:2.4,arc:1},upper:{h:'rear',dur:21,y:-55,pow:2.6,up:1},body:{h:'rear',dur:18,y:-38,pow:1.4}};
 const RSCOMBO=[['jab'],['jab'],['jab','cross'],['jab','jab','cross'],['jab','cross','hook'],['body','hook'],['jab','upper'],['cross','hook','body'],['jab','body','cross']];
-function rsTick(){RS.t++;const[A,B]=RS.F;for(const[f,o]of[[A,B],[B,A]])rsFighter(f,o);
+function rsTick(){RS.t++;if(RS.t%60===0)rsClock();const[A,B]=RS.F;for(const[f,o]of[[A,B],[B,A]])rsFighter(f,o);
  // keep them apart and inside the ring
  const d=B.x-A.x;if(d<30){const p=(30-d)/2;A.x-=p;B.x+=p}A.x=clamp(A.x,46,150);B.x=clamp(B.x,50,154);
  // referee drifts behind the action, steps in for a count
@@ -2983,7 +2992,7 @@ function rsBg(){const c=document.createElement('canvas');c.width=RSW;c.height=RS
  g.fillStyle='#050304';g.fillRect(0,7,RSW,3);for(let i=0;i<6;i++){const x=18+i*33;g.fillStyle='#2a2a2a';g.fillRect(x-3,9,7,4);g.fillStyle='#fff3c4';g.fillRect(x-2,12,5,2)}
  // crowd: rows of heads and shoulders, fading up into the dark
  const SK=['#f1c7a1','#d9a47c','#b0714a','#8d5a3b','#5b3a26','#e8b48c'],SH=['#7a1a1a','#20304f','#3d3d3d','#5a4a22','#24503a','#6b2f5a','#c9c2b0','#1d1d1d','#8a5a2a'];
- for(let row=8;row>=0;row--){const y=104-row*8.2,lum=.32+.68*(1-row/8);for(let x=-4;x<RSW+6;x+=6.5+Math.random()*2){const xx=x+(row%2)*3,hy=y+Math.random()*2;
+ for(let row=8;row>=0;row--){const y=104-row*8.2,lum=.22+.5*(1-row/8);for(let x=-4;x<RSW+6;x+=6.5+Math.random()*2){const xx=x+(row%2)*3,hy=y+Math.random()*2;
   g.fillStyle=rsDark(SH[Math.random()*SH.length|0],lum*.8);g.fillRect(Math.round(xx-3),Math.round(hy+2),7,7);rsDisk(g,xx,hy,2.6,rsDark(SK[Math.random()*SK.length|0],lum*.85));
   if(Math.random()<.4){g.fillStyle=rsDark('#1a1210',lum);g.fillRect(Math.round(xx-2),Math.round(hy-3),5,2)}}}
  gr=g.createLinearGradient(0,20,0,108);gr.addColorStop(0,'rgba(8,5,6,.85)');gr.addColorStop(.6,'rgba(8,5,6,.25)');gr.addColorStop(1,'rgba(8,5,6,.15)');g.fillStyle=gr;g.fillRect(0,20,RSW,90);
@@ -3004,7 +3013,7 @@ function rsRopes(g,front){for(const[c,[yb,yf]]of RSROPES){
  else{for(const x of[3,197]){g.fillStyle='#1c1410';g.fillRect(x-3,128,6,60);for(const[c,[,yf]]of RSROPES){g.fillStyle=c;g.fillRect(x-3,yf-2,6,5)}}}}
 function rsDraw(){const g=RS.g;if(!g)return;g.imageSmoothingEnabled=false;if(!RS.bg)RS.bg=rsBg();const dnF=RS.F.find(f=>f.st!=='idle'&&f.st!=='punch'),mid=dnF?dnF.x-dnF.dir*20:(RS.F[0].x+RS.F[1].x)/2;RS.cx=RS.cx==null?mid:RS.cx+(mid-RS.cx)*.04;const ox=Math.round(clamp(RS.cx-RSV/2,0,RSW-RSV));g.setTransform(1,0,0,1,-ox,-50);g.clearRect(0,0,RSW,RSH);g.drawImage(RS.bg,0,0);
  // camera flashes in the crowd
- for(let i=0;i<2;i++)if(Math.random()<.05){const x=Math.random()*RSW|0,y=30+Math.random()*70|0;g.fillStyle='#fff';g.fillRect(x-2,y,5,1);g.fillRect(x,y-2,1,5);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x-1,y-1,3,3)}
+ for(let i=0;i<1;i++)if(Math.random()<.05){const x=Math.random()*RSW|0,y=30+Math.random()*70|0;g.fillStyle='#fff';g.fillRect(x-2,y,5,1);g.fillRect(x,y-2,1,5);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x-1,y-1,3,3)}
  rsRopes(g,false);
  const R=RS.ref;rsFig(g,{look:{skin:'#c8916a',hair:'short',hc:'#d8d8d8',trunks:'#161616'},dir:R.x>(RS.F[0].x+RS.F[1].x)/2?-1:1,bob:0,step:R.walk,fall:0},Math.round(R.x),126,.82,true);
  const order=[...RS.F].sort((a,b)=>(a.act?1:0)-(b.act?1:0));for(const f of order)rsFig(g,f,Math.round(f.x),RSFEET,1,false);
