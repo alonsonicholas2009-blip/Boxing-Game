@@ -58,3 +58,24 @@ test('no division repeats a surname, and the record shows milestones', async ({ 
   await expect(page.locator('.mstones')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('over the weight limit: signing a fight prompts a cut, and Training has the weight controls', async ({ page }) => {
+  const errors = await openGame(page);
+  await enterMenu(page);
+  await createCareer(page);
+  await page.evaluate(() => { const J = window.__jb; J.C.weight += 6; J.A.offer(0); });
+  await page.evaluate(() => window.__jb.A.book());
+  await expect(page.locator('#wask .wask')).toBeVisible();
+  expect(await page.evaluate(() => !!window.__jb.C.booked), 'not booked until the player chooses').toBe(false);
+  // "Cut weight in Training" lands on Training with the weight panel; cutting gets you on weight
+  await page.locator('#wask [data-a="wGo"]').click();
+  await expect(page.locator('#wask')).toHaveCount(0);
+  await expect(page.locator('.wpnl')).toBeVisible();
+  for (let i = 0; i < 2; i++) await page.locator('.wpnl [data-a="weight"][data-v="-3"]').click();
+  expect(await page.evaluate(() => { const J = window.__jb; return J.C.weight; })).toBeLessThanOrEqual(147);
+  // "Sign anyway" books the fight even while over
+  await page.evaluate(() => { const J = window.__jb; J.C.weight += 6; J.A.offer(0); J.A.book(); });
+  await page.locator('#wask [data-a="wSkip"]').click();
+  expect(await page.evaluate(() => !!window.__jb.C.booked)).toBe(true);
+  expect(errors).toEqual([]);
+});

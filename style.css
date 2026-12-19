@@ -794,3 +794,9 @@ body[data-scr="home"] #view{background:linear-gradient(90deg,rgba(9,5,14,.93) 0%
 
 /* menu name strip: the title font is taller than its line, so g/j/y tails were trimmed */
 .mm3chy b{line-height:1.25}
+
+/* over-the-weight-limit prompt */
+#wask .wask{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(6,4,16,.62)}
+#wask .pnl{max-width:26em;width:calc(100% - 2em);text-align:center;box-shadow:0 .6em 2em rgba(0,0,0,.6)}
+/* Training's weight panel: flashes gold when a weight prompt sent you here */
+.wpnl.wfocus{animation:wflash 1.4s ease-out 2}@keyframes wflash{0%{box-shadow:0 0 0 .2em #ffcf5a}100%{box-shadow:0 0 0 .2em rgba(255,207,90,0)}}
