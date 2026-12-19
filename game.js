@@ -974,8 +974,13 @@ function fdef(o){const s={pow:EU(o.stats.pow),spd:EU(o.stats.spd),sta:EU(o.stats
  rb:(o.reach-70)*.5,cb:st==='counter'?1.7:1.3,heavy:st==='slug'?1.3:1,chn:s.chn,fat:o.fat||0,tip:STYTIP[st]||STYTIP.bp}}
 const playerDef=o=>fdef(o);
 const STN={orth:'Orthodox',south:'Southpaw'};function stanceOf(f){if(f.look&&f.look.stance)return f.look.stance;let h=7;for(const ch of String(f.name||''))h=(h*31+ch.charCodeAt(0))>>>0;return h%5===0?'south':'orth'}
-/* in career fights a rating gap counts for 70%, so a slightly better opponent is a fight, not a wall */
-function oppDef(f){const raw=f.ovr??ovrOf(f.rating),me=G&&G.me&&G.me.stats&&G.fctx==='career'?ovrStats(G.me.stats):null,eff=me?Math.round(me+(raw-me)*.7):raw;const d=fdef({name:f.name,look:{...agedLook(f.look,f.age),stance:stanceOf(f)},height:f.height,reach:f.reach,stats:oppStats({...f,ovr:eff}),style:f.style});d.ovr=eff;d.rec=recStr(f);return d}
+/* the opponent fights at his real overall (the gap used to count for 70%); oppAI makes each point of gap felt */
+function oppDef(f){const raw=f.ovr??ovrOf(f.rating),eff=raw;const d=fdef({name:f.name,look:{...agedLook(f.look,f.age),stance:stanceOf(f)},height:f.height,reach:f.reach,stats:oppStats({...f,ovr:eff}),style:f.style});d.ovr=eff;d.rec=recStr(f);return d}
+/* your opponent's AI, scaled by the overall gap between you: each point he is above you adds 2% damage, a little defence,
+   aggression and reaction speed (and each point below takes the same away). Capped at 15 points either way. */
+function oppAI(d,oppOvr,myOvr){const a=aiParams(d,oppOvr);if(myOvr==null||!isFinite(myOvr))return a;const g=clamp(oppOvr-myOvr,-15,15);
+ a.dmg*=1+.02*g;a.defP=clamp(a.defP+.01*g,.05,.9);a.aggr*=1+.01*g;a.react=Math.max(1,a.react-Math.round(g/5));a.gap=g;return a}
+const myOvrNow=()=>G&&G.me&&G.me.stats?ovrStats(G.me.stats):null;
 function aiParams(d,ovr){const s=clamp((EU(ovr)-25)/70,0,1),df=DIFF[SET.diff]||DIFF.normal,b=AISTY[d.style]||AISTY.bp;
  return{...b,skill:s,think:[Math.round(14-4*s),Math.round(32-8*s)],defP:clamp((.28+.28*s+(b.dp||0))*df.def,0,.85),react:Math.max(2,Math.round(8-3*s)-df.react),aggr:b.aggr*(.72+.28*s)*df.aggr,dmg:df.dmg}}
 function mkEnt(d,x0,z){return{d,x:x0,z,dir:x0<0?1:-1,hp:100,st:100,stMax:100,body:0,state:'idle',t:0,pn:null,guard:false,slipT:0,slipCd:0,hurtT:0,imm:0,flinch:0,kdR:0,kdT:0,cw:0,walk:0,mv:{mx:0,mz:0},ai:null,q:[],aiT:30,guardT:0,backT:0,seed:Math.random()*9,count:0,mash:0,need:20,getUp:5,kv:0,hitF:0,pw:0,combo:0,lastLand:-99,fd:0,dash:null,buf:null,gh:100,cut:0,cutS:1,swA:0,swB:0}}
@@ -991,7 +996,7 @@ const spark=(a,b,c)=>FT.sparks.push({x:a,y:b,c,t:0});
 const kd=(...ks)=>ks.some(k=>keys[k]);
 
 function startFight(pd,od,rounds,done,opt={}){if(G.fctx!=='career')FT.camp=null;if(G.fctx==='career'&&C)pd={...pd,ovr:pd.ovr||ovrStats(C.stats),rec:C.phase==='am'?C.am.w+'-'+C.am.l:recStr(C.pro)};if(opt.hg){pd={...pd,look:{...pd.look,hg:'#c8202e'}};od={...od,look:{...od.look,hg:'#2a62d4'}}}setVenue(FT.venue);FT.venue=null;FT.mode='fight';FT.spar=!!opt.spar;FT.hg=!!opt.hg;FT.rounds=rounds;FT.round=1;FT.rd=[];FT.jn=G.offer&&G.offer.jn&&G.offer.jn.length===3&&!opt.spar?G.offer.jn:pickJudges();FT.stakes=G.fctx==='career'&&!opt.spar&&G.offer?stakesFor(G.offer):null;FT.st={pt:0,pl:0,ot:0,ol:0};FT.ending=null;FT.res=null;FT.done=done;FT.sparks=[];FT.drill=null;FT.walk=null;NOGLV=null;
- wrReset();F1=mkEnt(pd,-40,31);F2=mkEnt(od,40,31);if(G.fctx==='career'&&G.talk){F2.d.pow*=G.talk==='trash'?1.06:G.talk==='respect'?.97:1}camFollow(F1,true);F2.ai=aiParams(od,od.ovr);F1.hp=Math.max(45,100-Math.max(0,pd.fat-30)*.8);F1.gh=F1.hp;F1.hpCap=F1.hp;F2.hpCap=F2.hp;hold.body=0;{const bt=$('#bodyT');if(bt){bt.classList.remove('latched');bt.innerHTML='<span>Body</span>'}}FT.parts=[];FT.stop=FT.slow=FT.flash=0;FT.cam.hold=0;crowd(.05);
+ wrReset();F1=mkEnt(pd,-40,31);F2=mkEnt(od,40,31);if(G.fctx==='career'&&G.talk){F2.d.pow*=G.talk==='trash'?1.06:G.talk==='respect'?.97:1}camFollow(F1,true);F2.ai=oppAI(od,od.ovr,myOvrNow());F1.hp=Math.max(45,100-Math.max(0,pd.fat-30)*.8);F1.gh=F1.hp;F1.hpCap=F1.hp;F2.hpCap=F2.hp;hold.body=0;{const bt=$('#bodyT');if(bt){bt.classList.remove('latched');bt.innerHTML='<span>Body</span>'}}FT.parts=[];FT.stop=FT.slow=FT.flash=0;FT.cam.hold=0;crowd(.05);
  $('#hPn').textContent=pd.name;$('#hOn').textContent=od.name;$('#plA').style.visibility=$('#plB').style.visibility='';
  enterFightView();const go=()=>{if(!SET.seenHelp&&!opt.tut)showHelp(true);else beginRound()};if(G.walkNext&&SET.cuts&&!FT.spar)startWalk(G.walkNext,go);else go();G.walkNext=null}
 function beginRound(){wrReset();FT.lastAct=FT.t;FT.booT=FT.t;for(const[e,x0]of[[F1,-40],[F2,40]])Object.assign(e,{x:x0,z:31,dir:x0<0?1:-1,st:e.stMax,state:'idle',t:0,pn:null,guard:false,kdR:0,q:[],hurtT:0,imm:0,flinch:0,cw:0,guardT:0,backT:0,slipCd:0,kv:0,dash:null,buf:null,combo:0});
@@ -1243,8 +1248,8 @@ function simulate(ps,f,rounds){
  const thrown=rounds*mri(30,50),landed=Math.round(thrown*mr(.25,.45));
  return{win:draw?false:win,draw,method,round:rd,time:ko?`${mri(0,2)}:${String(mri(0,59)).padStart(2,'0')}`:'3:00',cards,sim:true,st:{pt:thrown,pl:landed,ot:mri(300,500),ol:mri(80,180)},kd:{p:win?kdL:kdW,o:win?kdW:kdL}}}
 
-function botFight(pd,od,rounds,pOvr){FT.mode='fight';FT.rounds=rounds;FT.round=1;FT.rd=[];FT.jn=[...JUDGES].sort(()=>Math.random()-.5).slice(0,3);FT.st={pt:0,pl:0,ot:0,ol:0};FT.ending=null;FT.res=null;FT.done=null;
- F1=mkEnt(pd,-45,31);F2=mkEnt(od,45,31);{const sd=SET.diff;SET.diff='hard';F1.ai=aiParams(pd,pOvr);SET.diff=sd}F1.ai.dmg=1;F2.ai=aiParams(od,od.ovr);beginRound();
+function botFight(pd,od,rounds,pOvr,gapAI){FT.mode='fight';FT.rounds=rounds;FT.round=1;FT.rd=[];FT.jn=[...JUDGES].sort(()=>Math.random()-.5).slice(0,3);FT.st={pt:0,pl:0,ot:0,ol:0};FT.ending=null;FT.res=null;FT.done=null;
+ F1=mkEnt(pd,-45,31);F2=mkEnt(od,45,31);{const sd=SET.diff;SET.diff='hard';F1.ai=aiParams(pd,pOvr);SET.diff=sd}F1.ai.dmg=1;F2.ai=gapAI?oppAI(od,od.ovr,pOvr):aiParams(od,od.ovr);beginRound();
  for(let i=0;i<400000;i++){FT.t++;if(FT.between){for(const f of[F1,F2]){f.hp=Math.min(100,f.hp+8+f.d.chn*.06);f.body*=.7;f.stMax=Math.max(55,100-f.body*.5)}FT.round++;beginRound()}upFight([]);if(FT.ending&&FT.ending.t>=159)break}
  hideOv();return FT.res}
 /* ================= training drill (mitts) ================= */

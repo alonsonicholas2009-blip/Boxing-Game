@@ -10,6 +10,8 @@ test('an exhibition fight starts and punches work', async ({ page }) => {
   await page.getByRole('button', { name: 'Fight!' }).click();
   await page.waitForFunction(() => window.__jb.FT.on && window.__jb.FT.mode === 'fight', null, { timeout: 15_000 });
   await expect(page.locator('#hud')).toBeVisible();
+  // Punches only count once the "Fight!" intro is over; under load that takes longer than its usual 1.7 s.
+  await page.waitForFunction(() => window.__jb.FT.intro <= 0, null, { timeout: 15_000 });
   if (test.info().project.use.hasTouch) {
     // Phone: tap the on-screen punch buttons, the way players do.
     await expect(page.locator('#tpad [data-p="jab"]')).toBeVisible();
