@@ -20,9 +20,9 @@ Live site: https://alonsonicholas2009-blip.github.io/Boxing-Game/
 
 ### Run it locally
 ```
-python3 -m http.server 8000
+npm run serve
 ```
-Then open http://localhost:8000. The service worker only registers on https, so local testing always loads fresh code.
+Then open http://localhost:4173. (Any static server works, for example `python3 -m http.server 8000`.) The service worker only registers on https, so local testing always loads fresh code.
 
 To check the phone view, use the browser's device toolbar in **landscape, about 525 × 295** (the player's real screen), and also a desktop size like 1280 × 720. Everything is laid out in `em` units that scale with the frame, so the game should look the same at any 16:9 size.
 
@@ -74,7 +74,7 @@ Search for the name. Everything below is in `game.js` except the first row.
 ### Test hook
 `window.__jb` exposes internals for testing, for example `G` (UI state), `C` (current career), `SET`, `A`, `FT` / `F1` / `F2` (live fight), `botFight`, `playCS`, `MEV`, `RS`. In the browser console you can, for example, set `__jb.C.money=50000` and then call `__jb.A.go('hub')`.
 
-Automated checks so far have been Playwright scripts that click through screens and fail on any page error. There's no test folder in the repo yet; adding one (for example `tests/` with Playwright) would be a good first improvement.
+Playwright tests live in `tests/` (see `tests/README.md`). Run `npm test` after a change; it starts its own server and runs every test at phone and desktop size. `package.json` and `node_modules` exist only for the tests: the game itself still has no build step or dependencies.
 
 ## Things that are easy to break
 
