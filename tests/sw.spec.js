@@ -28,7 +28,7 @@ async function loadSw(page) {
 test('every file in FILES exists and gets cached on install', async ({ page }) => {
   await loadSw(page);
   const r = await page.evaluate(async () => {
-    await __sw.run('install');
+    await __sw.run('install');  // addAll fails if any file in FILES is missing
     await __sw.run('activate');
     const names = await caches.keys();
     const cached = (await (await caches.open(names[0])).keys()).map(q => new URL(q.url).pathname);
@@ -38,15 +38,22 @@ test('every file in FILES exists and gets cached on install', async ({ page }) =
   for (const f of ['/', '/index.html', '/style.css', '/sal-voice.js', '/game.js', '/manifest.webmanifest']) expect(r.cached).toContain(f);
 });
 
-test('every script and stylesheet the page loads is in FILES', async ({ page }) => {
+test('every file the game loads is in FILES', async ({ page }) => {
+  // Watch the network, so files pulled in by `import` (the pixelfx effects) are checked too.
+  const used = new Set();
+  page.on('request', r => {
+    const u = new URL(r.url());
+    if (u.origin === new URL(page.url() || 'http://localhost').origin || u.hostname === 'localhost') {
+      if (/\.(js|css|png|webmanifest)$/.test(u.pathname) && u.pathname !== '/sw.js') used.add('.' + u.pathname);
+    }
+  });
   await page.goto('/');
-  const used = await page.evaluate(() => [
-    ...[...document.scripts].filter(s => s.src).map(s => s.src),
-    ...[...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href),
-  ].map(u => './' + new URL(u).pathname.split('/').pop()));
+  await page.waitForFunction(() => window.__jb && window.PFX);
+  await page.waitForLoadState('networkidle');
   const src = await (await page.request.get('/sw.js')).text();
-  const files = JSON.parse(src.match(/const FILES = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
-  for (const u of used) expect(files, `${u} must be cached for offline play`).toContain(u);
+  const files = src.match(/const FILES = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map(s => s.slice(1, -1));
+  expect(used.size).toBeGreaterThan(5);
+  for (const u of used) expect(files, `${u} must be in FILES in sw.js for offline play`).toContain(u);
 });
 
 test('works offline from the cache, and does not cache errors', async ({ page }) => {

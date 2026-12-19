@@ -12,6 +12,8 @@ Live site: https://alonsonicholas2009-blip.github.io/Boxing-Game/
   - `sal-voice.js`: Coach Sal's recorded voice clips (`window.SAL_VO`), one long line of base64. About 1.5 MB. You rarely need to open it.
   - `game.js`: all the game code, about 4,200 lines. It includes the title art.
   - These are ordinary (non-module) scripts, so the top-level names in `game.js` are globals, just as they were when the code was inline.
+- **Fight effects come from pixelfx** (MIT, https://github.com/patch-gg/pixelfx). `pixelfx-fx.js` is a small module that loads the effects from `vendor/pixelfx/` (the library's `core` plus only the effects used) and sets `window.PFX`. `game.js` calls it in three places: a landed punch in `tryHit`, a knockdown in `knockdown`, and once a frame in `drawStage`. Without `window.PFX` (old browser, an error, or `?fx=off` in the address) the game falls back to its own small spark. Keep `vendor/pixelfx/LICENSE` and `NOTICE.md` with the files.
+  - To add an effect: copy its file and its category's `_lib.js` into `vendor/pixelfx/fx/<category>/`, import it in `pixelfx-fx.js`, and add both files to `FILES` in `sw.js`. The tests fail if a loaded file is missing from `FILES`.
 - **No build step and no dependencies.** GitHub Pages serves the `main` branch root as-is, so pushing to `main` publishes.
 - **The site is a PWA:** `manifest.webmanifest`, the icons and `sw.js`. People can install it to their home screen, and `sw.js` keeps an offline copy.
   - **Every time you ship a change, bump `VERSION` in `sw.js`** (for example `jawbreaker-v33` → `jawbreaker-v34`), or installed copies on phones can keep showing the old game.

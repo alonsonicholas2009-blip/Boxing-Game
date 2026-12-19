@@ -30,6 +30,7 @@ The tests start their own server (`tests/serve.js`, port 4173), so nothing else 
 | `saves.spec.js` | A career survives reload + Continue; a save missing optional fields still loads and plays a week |
 | `menu-strip.spec.js` | The menu name strip picks the right person and stays in its corner on a phone |
 | `fight.spec.js` | An exhibition fight starts and punches land; 40 simulated fights stay near the balance targets |
-| `sw.spec.js` | The offline copy: every loaded file is in `FILES`, install caches them, offline works, errors aren't cached |
+| `sw.spec.js` | The offline copy: every file the game loads (including ones pulled in by `import`) is in `FILES`, install caches them, offline works, errors aren't cached |
+| `effects.spec.js` | The pixelfx fight effects draw hits, stars and confetti; `?fx=off` works; an effect error switches them off without breaking the fight |
 
 Tests start with clean storage and these settings: no tutorial, no install tip, no cutscenes, no sound (see `TEST_SETTINGS` in `helpers.js`). `window.__jb` (the test hook at the end of `game.js`) is how they reach the game's state.
