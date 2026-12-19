@@ -32,10 +32,12 @@ test('simulated fights stay near the balance targets', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'balance only needs one run');
   await openGame(page);
   const r = await page.evaluate(() => {
-    const J = window.__jb, L = J.divList(10).filter(f => !f.me);
+    // Sorted by rating: the champions come first in a random order, which used to change the matchups on every run.
+    const J = window.__jb, L = J.divList(10).filter(f => !f.me).slice(0, 12).sort((x, y) => y.rating - x.rating);
+    const P = []; for (let d = 1; d <= 4; d++) for (let x = 0; x + d < 12; x++) P.push([x, x + d]);  // close matchups
     let ko = 0, kd = 0, rounds = 0, n = 0;
     for (let i = 0; i < 40; i++) {
-      const a = L[(i * 3) % 12], b = L[(i * 3 + 1 + (i % 4)) % 12];
+      const [x, y] = P[(i * 7) % P.length], a = L[x], b = L[y];
       const res = J.botFight(J.oppDef(a), J.oppDef(b), 10, J.oppDef(a).ovr);
       if (!res) continue;
       n++;

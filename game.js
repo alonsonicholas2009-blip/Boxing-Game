@@ -1013,6 +1013,9 @@ function sweat(b,dir,body,big){buzz(b===F1?(big?45:22):(big?24:10));const hp=hit
 function dust(b){const fp=floorPt(b),fx2=fp.x,fy2=fp.y;for(let i=0;i<20;i++)FT.parts.push({x:fx2+mr(-26,26),y:fy2+mr(-2,2),vx:mr(-.6,.6),vy:mr(-.8,-.2),g:.015,t:0,life:mri(20,42),c:pick(['#8aa6e6','#a8bdf0','#6f8fd8']),s:2})}
 function gainPw(e,v){if(e.pw>=100)return;e.pw=Math.min(100,e.pw+v);if(e.pw>=100&&e===F1&&FT.mode==='fight'){callout('Power ready! Press O','#f6c23e');snd(660,.08,'square',.05);snd(990,.12,'square',.05,0,.08)}}
 function whiff(a){if(FT.tut&&a===F1)FT.tut.miss++;a.st=Math.max(0,a.st-PT[a.pn.type].st*.5);whoosh(.12)}
+/* fight balance knobs (tuned with botFight): share of damage that comes off health, extra chance to stay up at 0,
+   and how fast cuts and swelling build */
+const BAL={hpk:.74,stay:0,sw:.82};
 function tryHit(a,b){if(FT.mode==='drill'){drillContact(a,b);return}
  const n=a.pn,p=PT[n.type],dx=Math.abs(b.x-a.x),dz=Math.abs(b.z-a.z),facing=Math.sign(b.x-a.x)===a.dir||dx<3;
  const pl=a===F1;if(b.state==='down'||b.state==='getup'||!facing||dz>(pl?6.5:4)||dx>p.reach+a.d.rb+(pl?5:2)){whiff(a);return}
@@ -1024,8 +1027,8 @@ function tryHit(a,b){if(FT.mode==='drill'){drillContact(a,b);return}
  const blocked=b.guard&&b.state==='idle';if(FT.tut){if(a===F2&&blocked)tutEv('block');if(a===F1&&!blocked)tutEv('land',n,counter)}
  if(blocked){dmg*=n.type==='power'?.35:n.body?.55:.12;b.st=Math.max(0,b.st-3);b.cw=cdr?22:14;gainPw(b,5)}
  dmg*=b.d.chin;b.lastHit=0;
- if(!n.body&&!blocked){b.fd+=dmg;const bigS=n.type!=='jab',sd=Math.random()<.5?'swA':'swB';b[sd]=Math.min(100,b[sd]+dmg*(bigS?.42:.18)*(FT.spar?.4:1));
-  if(!FT.spar&&FT.mode==='fight'){if(!b.cut){if(bigS&&Math.random()<(n.type==='power'?.05:.008)*(1.25-b.d.chin*.25)){b.cut=8+dmg*1.2;b.cutS=Math.random()<.5?-1:1;FT.cutT={e:b,t:0};callout(b===F1?"You're cut!":'Cut opened!','#ff5a5a')}}else b.cut=Math.min(100,b.cut+dmg*(bigS?.33:.1))}}const HPK=FT.mode==='fight'&&!FT.tut?.84:1;if(n.body){b.hp-=dmg*.45*HPK;b.st=Math.max(0,b.st-dmg*1.6);if(!blocked){b.body+=dmg*.6;b.stMax=Math.max(55,100-b.body*.5)}}else b.hp-=dmg*HPK;
+ if(!n.body&&!blocked){b.fd+=dmg;const bigS=n.type!=='jab',sd=Math.random()<.5?'swA':'swB';b[sd]=Math.min(100,b[sd]+dmg*(bigS?.42:.18)*(FT.spar?.4:1)*BAL.sw);
+  if(!FT.spar&&FT.mode==='fight'){if(!b.cut){if(bigS&&Math.random()<(n.type==='power'?.05:.008)*(1.25-b.d.chin*.25)){b.cut=8+dmg*1.2;b.cutS=Math.random()<.5?-1:1;FT.cutT={e:b,t:0};callout(b===F1?"You're cut!":'Cut opened!','#ff5a5a')}}else b.cut=Math.min(100,b.cut+dmg*(bigS?.33:.1)*BAL.sw)}}const HPK=FT.mode==='fight'&&!FT.tut?BAL.hpk:1;if(n.body){b.hp-=dmg*.45*HPK;b.st=Math.max(0,b.st-dmg*1.6);if(!blocked){b.body+=dmg*.6;b.stMax=Math.max(55,100-b.body*.5)}}else b.hp-=dmg*HPK;
  const rd=rdCur(),k=a===F1?'p':'o';if(a===F1){rd.p+=dmg;if(!blocked)FT.st.pl++}else{rd.o+=dmg;if(!blocked)FT.st.ol++}
  if(!blocked&&rd.pt!==undefined){rd[k+'l']++;if(n.type==='jab')rd[k+'j']++;else rd[k+'w']++;if(n.body)rd[k+'b']++}
  const hp=hitPt(b,n.body),hx=hp.x,hy=hp.y;
@@ -1042,7 +1045,7 @@ function tryHit(a,b){if(FT.mode==='drill'){drillContact(a,b);return}
   /* a jab, a blocked shot or a body shot in the tutorial can't put him down; a clean big shot might, and a good chin can keep him up, rocked */
   const big=n.type!=='jab'&&!blocked;if(!big&&!FT.tut){b.hp=1}
   else if(!FT.tut&&FT.mode==='fight'){if(b.svRd!==FT.round){b.svRd=FT.round;b.svN=0}
-   const chn=b.d.chn||60,stay=clamp(.5+(chn-60)/120-(n.type==='power'?.22:0)-(counter?.14:0)-b.kdR*.1-b.svN*.18,.05,.8);
+   const chn=b.d.chn||60,stay=clamp(.5+BAL.stay+(chn-60)/120-(n.type==='power'?.22:0)-(counter?.14:0)-b.kdR*.1-b.svN*.18,.05,.8);
    if(Math.random()<stay){b.svN++;b.hp=4+chn*.06;b.state='hurt';b.hurtT=Math.max(b.hurtT||0,44);b.imm=b.hurtT+18;b.st=Math.max(0,b.st-10);callout(b===F1?"You're rocked!":'Rocked!',b===F1?'#ff8a8a':'#f6c23e');crowd(.26,.06)}
    else knockdown(b,a)}
   else knockdown(b,a)}}
@@ -4258,5 +4261,5 @@ view.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(t.dataset.r
 
 document.getElementById('screen').append(csc,csCap);csCap.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-talk]');if(!b||!CS.on)return;e.preventDefault();e.stopPropagation();const v=b.dataset.talk;CS.d.talk=v;G.talk=v;CS.hold=false;CS.talkT=CS.t;SFX.coin&&SFX.coin()});csc.addEventListener('pointerdown',e=>{e.preventDefault();endCS()});document.getElementById('fight').addEventListener('pointerdown',()=>{if(FT.rp)stopReplay();else if(FT.walk)endWalk()});
 setVenue({type:'big',lvl:1,n:'Arena'});buildCrowd();buildLogo();makeBg();try{document.documentElement.style.setProperty('--arena','url('+bgc.toDataURL()+')')}catch(e){}render();requestAnimationFrame(frame);
-window.__jb={RS,MEV,csF:(...a)=>csF(...a),mmLook:()=>mmLook(),mevGlove:(...a)=>mevGlove(...a),postCS:(...a)=>postCS(...a),lockerData:(...a)=>lockerData(...a),kd:w=>knockdown(w?F1:F2,w?F2:F1),MUS,SFX,itemThumb,GITEMS,gymR,CS,drawCS,endCS,figF,fpose,fakeE,SCEN,pickScen,scenPick,fxApply,fxTxt,scenUI,playCS,get DR(){return FT.drill},pushAct:k=>acts.push(k),MUS,SFX,MG,mgIn,CS,fpose,bpose,fakeE,endRound,get FTr(){return FT.rp},BT:()=>({bootGloves,BOOT,BP}),R2:()=>({SPR,sprCtx,setView,drawFrontFig,fpose,drawBackFig,bpose,finishSprite}),kdTest:()=>knockdown(F2,F1),kdMe:()=>knockdown(F1,F2),botFight,fdef,oppDef,oppStats,ovrOf,G,FT,get F1(){return F1},get F2(){return F2},A,SET,get C(){return C},set C(v){C=v},advance,simulate,careerAfter,divList,genOffers,acts};
+window.__jb={BAL,RS,MEV,csF:(...a)=>csF(...a),mmLook:()=>mmLook(),mevGlove:(...a)=>mevGlove(...a),postCS:(...a)=>postCS(...a),lockerData:(...a)=>lockerData(...a),kd:w=>knockdown(w?F1:F2,w?F2:F1),MUS,SFX,itemThumb,GITEMS,gymR,CS,drawCS,endCS,figF,fpose,fakeE,SCEN,pickScen,scenPick,fxApply,fxTxt,scenUI,playCS,get DR(){return FT.drill},pushAct:k=>acts.push(k),MUS,SFX,MG,mgIn,CS,fpose,bpose,fakeE,endRound,get FTr(){return FT.rp},BT:()=>({bootGloves,BOOT,BP}),R2:()=>({SPR,sprCtx,setView,drawFrontFig,fpose,drawBackFig,bpose,finishSprite}),kdTest:()=>knockdown(F2,F1),kdMe:()=>knockdown(F1,F2),botFight,fdef,oppDef,oppStats,ovrOf,G,FT,get F1(){return F1},get F2(){return F2},A,SET,get C(){return C},set C(v){C=v},advance,simulate,careerAfter,divList,genOffers,acts};
 }

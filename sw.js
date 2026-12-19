@@ -1,6 +1,6 @@
 // Offline support: keeps a copy of the game so it opens with no connection.
 // Bump VERSION whenever you upload a change to any game file so players get the update.
-const VERSION = 'jawbreaker-v43';
+const VERSION = 'jawbreaker-v44';
 const FILES = ['./', './index.html', './style.css', './sal-voice.js', './game.js', './manifest.webmanifest', './favicon.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   // dazed stars (pixelfx): the bridge, its core, and the effect it imports
   './pixelfx-fx.js',
