@@ -99,3 +99,25 @@ test('the roster and the rankings show every fighter in the division', async ({ 
   expect(ro.vis, 'roster rows on screen').toBe(ro.rows);
   expect(errors).toEqual([]);
 });
+
+test('the roster editor can vacate a belt, and a career fills it with a fight', async ({ page }) => {
+  const errors = await openGame(page);
+  await enterMenu(page);
+  await createCareer(page);
+  await page.evaluate(() => window.__jb.A.roster());
+  const D = () => page.evaluate(() => { const { C } = window.__jb; return C.world.divs[C.div].belts.slice(); });
+  const before = await D();
+  const holder = before.find(h => h && h !== 'YOU');
+  const i = before.indexOf(holder);
+  await page.locator(`.rrow[data-v="${holder}"]`).click();
+  await page.locator(`[data-a="rbelt"][data-v="${i}"]`).click();
+  expect((await D())[i], 'the belt is vacant').toBeNull();
+  await expect(page.locator(`[data-a="rbelt"][data-v="${i}"]`)).toHaveClass(/vac/);
+  await expect(page.locator('.rlist .note')).toContainText('Vacant');
+  // the vacancy is kept in the saved roster
+  expect(await page.evaluate(() => { const T = JSON.parse(localStorage.getItem('jb2_roster')); return T[window.__jb.C.div][0].vac; })).toContain(i);
+  // a few weeks on, the top contenders have fought for it
+  const filled = await page.evaluate((i) => { const { C, A } = window.__jb; A.rback(); for (let w = 0; w < 10; w++) { C.booked = null; window.__jb.advance(1); } return C.world.divs[C.div].belts[i]; }, i);
+  expect(filled, 'someone won the vacant belt').toBeTruthy();
+  expect(errors).toEqual([]);
+});

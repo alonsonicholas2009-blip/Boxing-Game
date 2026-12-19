@@ -805,3 +805,5 @@ body[data-scr="home"] #view{background:linear-gradient(90deg,rgba(9,5,14,.93) 0%
 .rk2 .tbl{table-layout:auto;width:100%}
 .rk2 .rkn{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk2 td,.rk2 th{white-space:nowrap}
+/* roster editor: a vacant belt button */
+.rbelts .btn.vac{opacity:.6;text-decoration:line-through;outline:.1em dashed rgba(255,255,255,.45);outline-offset:-.2em}
