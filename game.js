@@ -144,7 +144,9 @@ function uniqNick(di,used){for(let i=0;i<30;i++){const k=pick(NICK);if(!used||!u
 function genFighter(di,rating,id,used){let name,fn,ln,n=0;
  // no repeated first name or surname inside a division, and each surname at most five times in the whole world (425 fighters, 105 surnames)
  const lnN=k=>used&&used._ln?used._ln[k]||0:0;
- do{fn=pick(FIRST);ln=pick(LAST);name=fn+' '+ln}while(used&&(used.has(name)||used.has(di+':'+fn)||used.has(di+'~'+ln)||lnN(ln)>=5)&&n++<120);
+ // pick the surname from those that still have room (random retries could run out late in the world)
+ const LS=used?LAST.filter(l=>!used.has(di+'~'+l)&&lnN(l)<5):LAST;
+ do{fn=pick(FIRST);ln=pick(LS.length?LS:LAST);name=fn+' '+ln}while(used&&(used.has(name)||used.has(di+':'+fn))&&n++<120);
  if(used){used.add(name);used.add(di+':'+fn);used.add(di+'~'+ln);used._ln=used._ln||{};used._ln[ln]=lnN(ln)+1}
  const h=Math.round(DIVS[di].h+rnd(-3,3)),w=Math.max(0,Math.round(3+(rating-1150)/22+rnd(0,6)));
  return{id,div:di,name,nick:RNG()<.55?uniqNick(di,used):'',rating:Math.round(rating),age:ri(21,35),height:h,reach:h+ri(-2,5),style:pick(STY).id,look:{...randLook(),build:buildFor(di)},w,l:ri(0,Math.max(1,Math.round((2150-rating)/170))),d:RNG()<.3?1:0,ko:Math.round(w*rnd(.35,.8)),home:pick(TOWNS)}}
@@ -2089,9 +2091,9 @@ function msgHtml(){if(!G.msg)return'';const m=G.msg;G.msg=null;return`<div class
 const spr=(who)=>`<div class="frame"><canvas class="spr" width="150" height="190" data-who="${who}"></canvas></div>`;
 /* ===== main menu styles: 0 classic + five themed menus, switchable from the menu itself ===== */
 function mmItems(s,ok){const it=[];
- if(ok){it.push({a:'continue',t:'Continue career',sub:`${s.name} · ${DIVS[s.div].n} · ${s.phase==='am'?'Amateur '+s.am.w+'-'+s.am.l:'Pro '+recStr(s.pro)}`,pri:1});it.push({a:'newCareer',t:'New career',sub:'Replaces your current save'})}
+ if(ok){it.push({a:'continue',t:'Continue career',sub:`${s.name} · ${s.phase==='am'?s.am.w+'-'+s.am.l+' am':recStr(s.pro)}`,pri:1});it.push({a:'newCareer',t:'New career',sub:'Replaces your current save'})}
  else it.push({a:'newCareer',t:'Career mode',sub:'Create a boxer and go pro',pri:1});
- it.push({a:'go',v:'ex',t:'Exhibition',sub:'One fight, any two boxers'},{a:'roster',t:'Roster editor',sub:'Rename and restyle fighters'},{a:'go',v:'hof',t:'Hall of Fame',sub:'Legends and finished careers'},{a:'go',v:'settings',t:'Settings',sub:'Difficulty, sound, controls'});return it}
+ it.push({a:'go',v:'ex',t:'Exhibition',sub:'One fight, any two boxers'},{a:'roster',t:'Roster editor',sub:'Edit any fighter'},{a:'go',v:'hof',t:'Hall of Fame',sub:'Legends and past careers'},{a:'go',v:'settings',t:'Settings',sub:'Difficulty, sound, controls'});return it}
 const mmAttr=i=>`data-a="${i.a}"${i.v?` data-v="${i.v}"`:''}`;
 const MM_RIVAL={skin:'#e7b68b',hair:'short',hc:'#3b2416',facial:'',trunks:'#1f5fd6',trim:'#f4f2ea',gloves:'#1f5fd6'};
 function mmLook(){const s=load('jb2_career');return s&&!s.done&&s.look?s.look:HERO}

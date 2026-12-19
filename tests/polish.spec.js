@@ -45,7 +45,8 @@ test('no division repeats a surname, and the record shows milestones', async ({ 
   await enterMenu(page);
   await createCareer(page);
   const r = await page.evaluate(() => {
-    const J = window.__jb, D = J.C.world.divs, names = Object.values(J.C.world.f).map(f => f.name);
+    // division fighters only (extra opponents the game adds later, like 'j0', are not part of the cap)
+    const J = window.__jb, D = J.C.world.divs, names = Object.values(D).flatMap(d => d.ids).map(id => J.C.world.f[id].name);
     let dupDiv = 0;
     for (const di of Object.keys(D)) { const ln = D[di].ids.map(id => J.C.world.f[id].name.split(' ').slice(1).join(' ')); if (new Set(ln).size !== ln.length) dupDiv++; }
     const counts = {}; for (const n of names) { const l = n.split(' ').slice(1).join(' '); counts[l] = (counts[l] || 0) + 1; }
