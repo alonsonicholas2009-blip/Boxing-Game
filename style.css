@@ -612,12 +612,12 @@ body.runmode #runPad{display:grid;position:absolute;left:0;right:0;bottom:.8em;z
 .rgrid.solo{grid-template-columns:1fr}
 .rlist{display:grid;gap:.2em;align-content:start;max-height:calc(100dvh - 6.8em);overflow:hidden}
 /* the fighters run down in columns, so a full division fits without shrinking the text */
-.rrows{columns:2 11.5em;column-gap:.35em}.rgrid.solo .rrows{columns:11.5em}
+.rrows{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rr,13),auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.35em}.rgrid.solo .rrows{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rtabs{margin:0 0 0 auto}
 .rovr{display:grid;grid-template-columns:auto 1fr;gap:.6em;align-items:center}.rovr span{white-space:nowrap}
 /* Look tab: each label sits beside its swatches, so the whole look fits on one screen */
 .rpairs{display:grid;grid-template-columns:auto 1fr;gap:.3em .6em;align-items:center}.rpairs .rlab{margin:0}.rpairs>.row{grid-column:1/-1}
-.rrows .rrow{width:100%;break-inside:avoid;margin:0 0 .2em}
+.rrows .rrow{width:100%;min-width:0;margin:0 0 .2em}
 .rrow{display:grid;grid-template-columns:1.6em 1fr auto;gap:.35em;align-items:center;text-align:left;padding:.28em .4em;border:0;border-radius:.45em;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:.86em;cursor:pointer}
 .rrow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rrow .rk{color:var(--mut);font-weight:700;text-align:center}.rrow.on{background:rgba(255,200,61,.16);box-shadow:inset 0 0 0 .12em var(--gold)}.rrow.me{opacity:.75;cursor:default}
 .redit{max-height:calc(100dvh - 6.8em);overflow:hidden}.rtop{display:grid;grid-template-columns:7.5em 1fr;gap:.7em;align-items:start}.rpic .frame{margin:0}.rpic canvas{width:100%;height:auto}
@@ -800,3 +800,8 @@ body[data-scr="home"] #view{background:linear-gradient(90deg,rgba(9,5,14,.93) 0%
 #wask .pnl{max-width:26em;width:calc(100% - 2em);text-align:center;box-shadow:0 .6em 2em rgba(0,0,0,.6)}
 /* Training's weight panel: flashes gold when a weight prompt sent you here */
 .wpnl.wfocus{animation:wflash 1.4s ease-out 2}@keyframes wflash{0%{box-shadow:0 0 0 .2em #ffcf5a}100%{box-shadow:0 0 0 .2em rgba(255,207,90,0)}}
+/* rankings: the whole division in two tables side by side */
+.rk2{display:grid;grid-template-columns:1fr 1fr;gap:.8em;align-items:start}
+.rk2 .tbl{table-layout:auto;width:100%}
+.rk2 .rkn{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk2 td,.rk2 th{white-space:nowrap}

@@ -79,3 +79,23 @@ test('over the weight limit: signing a fight prompts a cut, and Training has the
   expect(await page.evaluate(() => !!window.__jb.C.booked)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('the roster and the rankings show every fighter in the division', async ({ page }) => {
+  const errors = await openGame(page);
+  await enterMenu(page);
+  await createCareer(page);
+  const shown = async (list, rowSel) => page.evaluate(([list, rowSel]) => {
+    const box = document.querySelector(list).getBoundingClientRect(), rows = [...document.querySelectorAll(rowSel)];
+    const vis = rows.filter(r => { const b = r.getBoundingClientRect(); return b.width > 0 && b.bottom <= Math.min(box.bottom, innerHeight) + 1 && b.right <= box.right + 1; });
+    return { rows: rows.length, vis: vis.length };
+  }, [list, rowSel]);
+  const n = await page.evaluate(() => window.__jb.divList(window.__jb.C.div).length);
+  await goTo(page, 'rank');
+  const rk = await shown('.rk2', '.rk2 tbody tr');
+  expect(rk.rows, 'rankings list every fighter').toBe(n);
+  expect(rk.vis, 'rankings rows on screen').toBe(n);
+  await page.evaluate(() => window.__jb.A.roster());
+  const ro = await shown('.rlist', '.rrow');
+  expect(ro.vis, 'roster rows on screen').toBe(ro.rows);
+  expect(errors).toEqual([]);
+});
