@@ -6,6 +6,12 @@ test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
 });
 
+test('GitHub Pages will serve files whose names start with _', async () => {
+  // Pages runs Jekyll unless .nojekyll exists, and Jekyll drops files like vendor/pixelfx/fx/impacts/_lib.js.
+  const fs = require('fs'), path = require('path');
+  expect(fs.existsSync(path.join(__dirname, '..', '.nojekyll')), '.nojekyll must stay at the repo root').toBe(true);
+});
+
 async function loadSw(page) {
   await page.goto('/manifest.webmanifest');
   await page.evaluate(async () => {
