@@ -6,7 +6,12 @@ Live site: https://alonsonicholas2009-blip.github.io/Boxing-Game/
 
 ## How the project is put together
 
-- **`index.html` is the whole game.** It holds all the HTML, CSS (6 `<style>` blocks) and JavaScript (3 `<script>` blocks) in one file of about 2.5 MB, about 5,000 lines. Most of the size is embedded data: base64 fonts, the title art, and Coach Sal's recorded voice clips.
+- **The game is four files, loaded in this order:**
+  - `index.html`: the page itself (meta tags, HTML structure, service-worker registration). About 5 KB.
+  - `style.css`: all the CSS, including the embedded base64 fonts. About 270 KB.
+  - `sal-voice.js`: Coach Sal's recorded voice clips (`window.SAL_VO`), one long line of base64. About 1.5 MB. You rarely need to open it.
+  - `game.js`: all the game code, about 4,200 lines. It includes the title art.
+  - These are ordinary (non-module) scripts, so the top-level names in `game.js` are globals, just as they were when the code was inline.
 - **No build step and no dependencies.** GitHub Pages serves the `main` branch root as-is, so pushing to `main` publishes.
 - **The site is a PWA:** `manifest.webmanifest`, the icons and `sw.js`. People can install it to their home screen, and `sw.js` keeps an offline copy.
   - **Every time you ship a change, bump `VERSION` in `sw.js`** (for example `jawbreaker-v33` → `jawbreaker-v34`), or installed copies on phones can keep showing the old game.
@@ -30,13 +35,13 @@ To check the phone view, use the browser's device toolbar in **landscape, about 
 5. **Mockups are not releases.** When asked for design ideas or mockups, show images and don't push to `main` until the owner picks one.
 6. **Old saves must keep loading.** Players have careers saved in `localStorage`. When adding fields, give them defaults when a save is loaded; never assume a new field exists.
 
-## Where things are in `index.html`
+## Where things are in `game.js`
 
-Line numbers are approximate. Search for the name.
+Search for the name. Everything below is in `game.js` except the first row.
 
 | Area | What to search for |
 |---|---|
-| Coach Sal's voice clips (big base64 block) | `window.SAL_VO` (about line 804) |
+| Coach Sal's voice clips (big base64 block) | `window.SAL_VO`, in `sal-voice.js` |
 | Save and load helpers, keys `jb2_career`, `jb2_settings` | `const load=`, `const saveC=`, `const SET=` |
 | Divisions, default looks | `const DIVS`, `const HERO`, `const COACH=` |
 | Overall cap by age and experience | `const AGECAP`, `function capFix` |
@@ -80,5 +85,4 @@ Automated checks so far have been Playwright scripts that click through screens 
 - **Fonts and title art are embedded as base64** so the game works offline. Don't swap them for links to Google Fonts or other websites.
 
 ## Ideas the owner has liked / might want next
-- Split `index.html` into separate files (for example `game.js`, `style.css`, `sal-voice.js`) to make editing easier. Keep the site working offline: update `sw.js` `FILES` and test after installing to a home screen.
 - The main-menu banner could use the player's real rival or the current champion instead of "The Champ".
