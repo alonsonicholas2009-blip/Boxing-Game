@@ -1,0 +1,84 @@
+# Jawbreaker Boxing: notes for Claude Code
+
+A retro pixel-art boxing career game (in the spirit of games like Prizefighters). You create a boxer, train in a gym you build up, fight amateur tournaments, turn pro, and chase world titles across 17 divisions. It runs entirely in the browser and is played mostly on a phone held sideways.
+
+Live site: https://alonsonicholas2009-blip.github.io/Boxing-Game/
+
+## How the project is put together
+
+- **`index.html` is the whole game.** It holds all the HTML, CSS (6 `<style>` blocks) and JavaScript (3 `<script>` blocks) in one file of about 2.5 MB, about 5,000 lines. Most of the size is embedded data: base64 fonts, the title art, and Coach Sal's recorded voice clips.
+- **No build step and no dependencies.** GitHub Pages serves the `main` branch root as-is, so pushing to `main` publishes.
+- **The site is a PWA:** `manifest.webmanifest`, the icons and `sw.js`. People can install it to their home screen, and `sw.js` keeps an offline copy.
+  - **Every time you ship a change, bump `VERSION` in `sw.js`** (for example `jawbreaker-v33` → `jawbreaker-v34`), or installed copies on phones can keep showing the old game.
+  - If you split the game into more files, add them to the `FILES` list in `sw.js`.
+- The `<head>` of `index.html` carries the site meta tags, the manifest link and the service-worker registration. Keep them.
+
+### Run it locally
+```
+python3 -m http.server 8000
+```
+Then open http://localhost:8000. The service worker only registers on https, so local testing always loads fresh code.
+
+To check the phone view, use the browser's device toolbar in **landscape, about 525 × 295** (the player's real screen), and also a desktop size like 1280 × 720. Everything is laid out in `em` units that scale with the frame, so the game should look the same at any 16:9 size.
+
+## Rules the owner cares about (follow these)
+
+1. **No scrolling and no pagination.** Every screen and overlay must fit on one page, and overlays must not be too big on a phone. If something doesn't fit, make it more compact rather than adding a scrollbar.
+2. **Phone first.** Test at about 525 × 295 landscape. Small text overlapping other text is the most common complaint.
+3. **Original art only.** Don't copy copyrighted images or game assets. Don't use real boxers or real people's likenesses (for example, no real BoxRec fighters), and don't imitate a real actor's voice.
+4. **Pixel art should look like pixel art.** The gym and fighters are low-res pixel art. Smooth, high-res UI styles were tried and felt out of place next to it.
+5. **Mockups are not releases.** When asked for design ideas or mockups, show images and don't push to `main` until the owner picks one.
+6. **Old saves must keep loading.** Players have careers saved in `localStorage`. When adding fields, give them defaults when a save is loaded; never assume a new field exists.
+
+## Where things are in `index.html`
+
+Line numbers are approximate. Search for the name.
+
+| Area | What to search for |
+|---|---|
+| Coach Sal's voice clips (big base64 block) | `window.SAL_VO` (about line 804) |
+| Save and load helpers, keys `jb2_career`, `jb2_settings` | `const load=`, `const saveC=`, `const SET=` |
+| Divisions, default looks | `const DIVS`, `const HERO`, `const COACH=` |
+| Overall cap by age and experience | `const AGECAP`, `function capFix` |
+| Fight XP and progression | `function fightXP`, `function applyTraining` |
+| Fighter drawing (front view, in-fight) | `function drawFrontFig`, `function figW` |
+| Fight AI styles and difficulty | `const AISTY`, `function aiParams` |
+| Punches, damage, knockdowns | `function tryHit`, `function knockdown` |
+| Judges and round scoring (10-point must) | `const JUDGES`, `function scoreRound`, `function judges` |
+| Fight-night side goals | `const STK` |
+| Fight loop | `function upFight` |
+| Between-rounds screen and corner | `function showBetween`, `function cornerUI` |
+| Simulated computer-vs-computer fights | `function botFight` |
+| Boot / title screen | `function drawBoot` |
+| All button actions (`data-a="..."` → `A.name`) | `const A={` |
+| Cutscenes (walkout, weigh-in, locker room, loss, birthday...) | `function playCS`, `function postCS` |
+| Screens (one function per screen) | `SCR.home`, `SCR.hub`, `SCR.shop`, ... after `const SCR={}` |
+| Render loop | `function render(` |
+| Main menu ("Main Event" broadcast with a pixel ring) | `function mmScreen`, `function mevDraw` |
+| Older side-view menu fight (currently unused) | `function rsDraw` |
+| Gym shop items and thumbnails | `const GITEMS`, `function itemThumb` |
+| Gym backgrounds | `const BGF` |
+| Coach Sal tutorial | `const TS=`, `function tutTick`, `const SAL_LOOK` |
+| Test hook | `window.__jb=` (last lines) |
+
+### How the UI works
+- Each screen is a function in `SCR` that returns an HTML string. `render()` puts it in `#view`.
+- Buttons use `data-a="action"` (plus an optional `data-v="value"`), and one click handler calls `A[action](value)`.
+- Pixel scenes (gym, fights, cutscenes) are drawn on canvases. Pixel text uses `ptext()`. Call `setView(g,1,0,0)` on a canvas context before using `ptext` on it.
+
+### Test hook
+`window.__jb` exposes internals for testing, for example `G` (UI state), `C` (current career), `SET`, `A`, `FT` / `F1` / `F2` (live fight), `botFight`, `playCS`, `MEV`, `RS`. In the browser console you can, for example, set `__jb.C.money=50000` and then call `__jb.A.go('hub')`.
+
+Automated checks so far have been Playwright scripts that click through screens and fail on any page error. There's no test folder in the repo yet; adding one (for example `tests/` with Playwright) would be a good first improvement.
+
+## Things that are easy to break
+
+- **Coach Sal's voice:** clips in `SAL_VO` are looked up by a hash of the exact line text (`salHash`). If you change the wording of a tutorial line, its recorded clip won't match, and the game falls back to a synthetic voice. Keep the text identical, or record a new clip.
+- **iPhone audio:** it needs the unlock code that's already there (audio session, a silent loop, resuming on tap). Test sound on an iPhone after audio changes.
+- **Fight balance** has been tuned by simulating many `botFight` matches. Current targets: about one knockdown every 5–6 rounds, and roughly 40–55% of fights ending by KO. Jabs and blocked punches can't knock anyone down. A fighter who gets up comes back with low stamina while the other one recovers. Re-check these numbers after changing damage.
+- **Shop:** opening the gym shop must not put the gym into edit/build mode unless the player bought something.
+- **Fonts and title art are embedded as base64** so the game works offline. Don't swap them for links to Google Fonts or other websites.
+
+## Ideas the owner has liked / might want next
+- Split `index.html` into separate files (for example `game.js`, `style.css`, `sal-voice.js`) to make editing easier. Keep the site working offline: update `sw.js` `FILES` and test after installing to a home screen.
+- The main-menu banner could use the player's real rival or the current champion instead of "The Champ".
