@@ -46,16 +46,23 @@ test('every file in FILES exists and gets cached on install', async ({ page }) =
 
 test('every file the game loads is in FILES', async ({ page }) => {
   // Watch the network, so files pulled in by `import` (the pixelfx effects) are checked too.
-  const used = new Set();
+  const used = new Set(), pending = new Set();
   page.on('request', r => {
     const u = new URL(r.url());
     if (u.origin === new URL(page.url() || 'http://localhost').origin || u.hostname === 'localhost') {
-      if (/\.(js|css|png|webmanifest)$/.test(u.pathname) && u.pathname !== '/sw.js') used.add('.' + u.pathname);
+      if (/\.(js|css|png|webmanifest)$/.test(u.pathname) && u.pathname !== '/sw.js') { used.add('.' + u.pathname); pending.add(r); }
     }
   });
+  const done = r => pending.delete(r);
+  page.on('requestfinished', done);
+  page.on('requestfailed', done);
   await page.goto('/');
   await page.waitForFunction(() => window.__jb && window.PFX);
-  await page.waitForLoadState('networkidle');
+  // Wait until every game file requested so far has finished, then a short pause for any late import.
+  // (Not 'networkidle': it needs the whole page quiet and timed out when all the tests run together.)
+  await expect.poll(() => pending.size, { timeout: 20_000 }).toBe(0);
+  await page.waitForTimeout(300);
+  await expect.poll(() => pending.size, { timeout: 20_000 }).toBe(0);
   const src = await (await page.request.get('/sw.js')).text();
   const files = src.match(/const FILES = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map(s => s.slice(1, -1));
   expect(used.size).toBeGreaterThan(5);
