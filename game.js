@@ -2086,9 +2086,25 @@ function mmItems(s,ok){const it=[];
 const mmAttr=i=>`data-a="${i.a}"${i.v?` data-v="${i.v}"`:''}`;
 const MM_RIVAL={skin:'#e7b68b',hair:'short',hc:'#3b2416',facial:'',trunks:'#1f5fd6',trim:'#f4f2ea',gloves:'#1f5fd6'};
 function mmLook(){const s=load('jb2_career');return s&&!s.done&&s.look?s.look:HERO}
-function mmScreen(){const s=load('jb2_career'),ok=s&&!s.done,it0=mmItems(s,ok),nc=ok?it0.find(i=>i.a==='newCareer'):null,it=it0.filter(i=>i!==nc);
+/* menu name strip: who the player is chasing (next opponent, rival, or the division champion).
+   With no career, a real champion from the default world, a different division each day. Old saves: every field is optional. */
+function mmFeature(s){try{const ok=s&&!s.done&&s.world&&s.world.f&&s.world.divs,W=ok?s.world:(EXW||(EXW=genWorld(1987))),
+  rec=f=>`${f.w||0}-${f.l||0}${f.d?'-'+f.d:''}`,
+  belts=(D,id)=>((D&&D.belts)||[]).map((h,i)=>h===id?BODIES[i].k:'').filter(Boolean),
+  champ=di=>{const D=W.divs[di];return D?(D.champ||(D.belts&&D.belts[0])||null):null},
+  out=(lbl,f,di,extra,norec)=>f&&f.name?{lbl,n:f.name,d:[extra||belts(W.divs[di],f.id).join(' · '),norec?'':rec(f)].filter(Boolean).join(' · ')}:null;
+ if(ok){const di=s.div,bk=s.booked&&s.booked.o;
+  if(bk){const f=bk.f||W.f[bk.id],wk=Math.max(0,(s.booked.week||0)-(s.week||0)),r=bk.kind==='am'?out('Next fight',f,di,bk.label,1):out('Next fight',f,di,wk?`in ${wk} week${wk>1?'s':''}`:'this week');if(r)return r}
+  if(s.rival&&W.f[s.rival]){const r=out('Your rival',W.f[s.rival],W.f[s.rival].div??di);if(r)return r}
+  const ch=champ(di);if(!DIVS[di])return null;
+  if(ch&&ch!=='YOU')return out(DIVS[di].n+' champion',W.f[ch],di);
+  if(ch==='YOU'){const D=W.divs[di],B=D.belts||[],c=(D.ids||[]).map(id=>W.f[id]).filter(f=>f&&!B.includes(f.id)).sort((a,b)=>b.rating-a.rating)[0];return out('Top contender',c,di)}
+  return null}
+ const di=new Date().getDate()%DIVS.length,ch=champ(di);return ch&&ch!=='YOU'?out(DIVS[di].n+' champion',W.f[ch],di):null}catch(e){return null}}
+function mmScreen(){const s=load('jb2_career'),ok=s&&!s.done,it0=mmItems(s,ok),nc=ok?it0.find(i=>i.a==='newCareer'):null,it=it0.filter(i=>i!==nc),ft=mmFeature(s);
  return`<section class="mm mm3"><canvas class="mm3scene" width="${MVW}" height="${MVH}"></canvas><div class="mm3vig"></div>
   <div class="mm3live"><i></i>LIVE</div><div class="mm3net">JBN · PAY-PER-VIEW</div>
+  ${ft?`<div class="mm3chy"><small>${esc(ft.lbl)}</small><b>${esc(ft.n)}</b>${ft.d?`<span>${esc(ft.d)}</span>`:''}</div>`:''}
   <div class="mm3title"><small>Tonight's main event</small><h1>JAWBREAKER</h1><span>Boxing career</span></div>
   <div class="mm3bar">${nc?`<button class="mm3nc" data-a="newCareer">+ New career</button>`:''}${it.map(i=>`<button class="mm3b ${i.pri?'pri':''}" ${mmAttr(i)}><b>${esc(i.t)}</b><span>${esc(i.sub)}</span></button>`).join('')}</div></section>`}
 function mmPaint(){if(G.scr!=='home')return;const c=view.querySelector('canvas.mm3scene');if(c)mevStart(c)}

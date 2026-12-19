@@ -85,4 +85,4 @@ Automated checks so far have been Playwright scripts that click through screens 
 - **Fonts and title art are embedded as base64** so the game works offline. Don't swap them for links to Google Fonts or other websites.
 
 ## Ideas the owner has liked / might want next
-- The main-menu banner could use the player's real rival or the current champion instead of "The Champ".
+- (Done: the main menu's top-left name strip, `function mmFeature`, shows the next opponent, rival or division champion.)

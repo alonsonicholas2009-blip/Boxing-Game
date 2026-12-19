@@ -83,6 +83,10 @@ body[data-scr=home] .corner .btn{background:#141212;color:#f4ede0;border:.06em s
 .mm3vig{position:absolute;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 6em rgba(0,0,0,.85);background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 30%)}
 .mm3{background:#050308}.mm3 .mm3live,.mm3 .mm3net{z-index:3}
 .mm3title{z-index:3;top:.8em!important}.mm3title h1{font-size:4.6em!important;text-shadow:none}.mm3title small{text-shadow:0 .1em .4em #000}.mm3title span{text-shadow:0 .1em .4em #000}
+.mm3chy{position:absolute;z-index:3;left:1em;top:2.7em;max-width:23%;padding:.2em .55em .3em;background:rgba(11,8,24,.85);border-left:.3em solid #e3262d;line-height:1.1;text-align:left}
+.mm3chy small{display:block;font-size:.75em;letter-spacing:.18em;text-transform:uppercase;color:#ffcf5a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm3chy b{display:block;font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:1.6em;letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm3chy span{display:block;font-size:.75em;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mm3bar{z-index:4;backdrop-filter:blur(2px)}.mm3nc{position:absolute;z-index:5;left:.4em;bottom:calc(100% + .2em);font-family:"Bebas Neue",sans-serif;font-size:1em;letter-spacing:.08em;color:#ffcf5a;background:rgba(11,8,24,.9);padding:.25em .7em .15em!important;border:.08em solid rgba(255,207,90,.5)!important;border-bottom:0!important}.mm3nc:hover{background:#ffcf5a;color:#120a00}
 .mm3b{transition:background .12s}.mm3b b{white-space:nowrap}
 .mm3b:not(.pri):hover b{color:#ffcf5a}
